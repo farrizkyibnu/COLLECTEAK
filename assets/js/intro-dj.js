@@ -3,7 +3,7 @@
    Called from app.js. The SVG markup is inside #intro (index.html). Requires GSAP. */
 window.playDjIntro = ({ intro, heroTl, lenis }) => {
   const $ = (s) => document.querySelector(s);
-    const svg = $('#istage'), cnt = $('.ic'), fx = $('#fx'), NS = 'http://www.w3.org/2000/svg';
+    const svg = $('#istage'), fx = $('#fx'), NS = 'http://www.w3.org/2000/svg';
     const E = {};
     ['cb', 'cf', 'dk', 'legL', 'legR', 'armL', 'armR', 'shoeL', 'shoeR', 'gloveL', 'gloveR', 'gsL', 'gcL', 'gsR', 'gcR', 'plat', 'platL', 'led', 'knob', 'vu', 'eqi', 'spd']
       .forEach((n) => (E[n] = [...svg.querySelectorAll(`[data-p="${n}"]`)])); /* each part exists twice: white outline layer + color layer */
@@ -43,7 +43,7 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
       return [wx, wy]; };
     const JOG = [664.2, 598.4], JOGL = [35.7, 598.4], XF_Y = 643.9, EQ = [314.6, 557.8];
     const DJB = 60; /* the body leans down 60 units behind the table */
-    let dkShown = false, lastCnt = '', lastCg = -1;
+    let dkShown = false, lastCg = -1;
     function render() {
       const w = S.w, P = new Array(20).fill(0);
       /* contact points: right = arc on the jog wheel (angle = 215 + ja), left = crossfader -> EQ knob (lq 0..1); lift = hand raised off the surface */
@@ -85,7 +85,7 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
       all('spd', (e) => { e.setAttribute('transform', `translate(${S.bx + 14 * Math.sin(S.ph * 2)} 0)`); e.setAttribute('opacity', 0.5 * w.run); });
     }
 
-    /* ---------- EFEK (debu, kilau, not) ---------- */
+    /* ---------- EFFECTS (dust, sparkles, notes) ---------- */
     const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
     const puff = (x, y, k = 1, dir = 1) => { const c = mk('circle', { cx: x, cy: y, r: 8 * k, fill: '#e9edf3', 'fill-opacity': 0.6 }); fx.appendChild(c);
       gsap.to(c, { attr: { r: (30 + Math.random() * 22) * k, cx: x + dir * (30 + Math.random() * 70 * k), cy: y - 18 - Math.random() * 40, 'fill-opacity': 0 }, duration: 0.55 + Math.random() * 0.3, ease: 'power2.out', onComplete: () => c.remove() }); };
@@ -136,17 +136,14 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
       .to(S, { llift: 1, duration: 0.1, ease: 'power2.out' }, TC + 0.02).to(S, { lq: 1, duration: 0.16, ease: 'power2.inOut' }, TC + 0.08)
       .to(S, { llift: 0, duration: 0.1, ease: 'power2.in' }, TC + 0.2).to(S, { eq: 75, duration: 0.34, ease: 'power1.inOut' }, TC + 0.3);
     const F = TC + 0.8;
-    const prog = { v: 0 };
-    tl.to(prog, { v: 100, duration: F, ease: 'power1.inOut', onUpdate: () => { const c = String(Math.round(prog.v)).padStart(3, '0'); if (c !== lastCnt) cnt.textContent = lastCnt = c; } }, 0);
     tl.addLabel('exit', F) /* exit: the whole scene fades, the curtains split up and down, the hero follows */
       .to(svg, { scale: 1.06, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'power2.inOut' }, 'exit')
-      .to('.ic, .iskip', { autoAlpha: 0, duration: 0.5 }, 'exit')
       .to('.ip.top', { yPercent: -100, duration: 1.1, ease: 'power3.inOut' }, 'exit+=0.3')
       .to('.ip.bot', { yPercent: 100, duration: 1.1, ease: 'power3.inOut' }, 'exit+=0.3')
       .call(() => heroTl.play(), null, 'exit+=0.5');
     tl.eventCallback('onUpdate', render); render(); svg.style.opacity = 1;
 
-    const doSkip = () => { if (intro.isConnected && tl.time() < tl.labels.exit) { cnt.textContent = '100'; tl.seek('exit'); } };
+    const doSkip = () => { if (intro.isConnected && tl.time() < tl.labels.exit) tl.seek('exit'); };
     intro.addEventListener('click', doSkip);
     addEventListener('keydown', (e) => ['Escape', ' ', 'Enter'].includes(e.key) && doSkip());
 

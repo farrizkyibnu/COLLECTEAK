@@ -825,6 +825,16 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   document.addEventListener('mouseleave', () => cur.classList.remove('on'));
 }
 
+/* performer photos: load and decode them before the section scrolls into view, so no card shows its dark background while swiping */
+if ('IntersectionObserver' in window) {
+  const warm = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    warm.disconnect();
+    document.querySelectorAll('.tal .tcard>img').forEach((img) => { img.loading = 'eager'; img.decoding = 'auto'; if (img.decode) img.decode().catch(() => {}); });
+  }, { rootMargin: '900px 0px' });
+  warm.observe($('.tal'));
+}
+
 /* performers on touch screens: the column closest to the center of the carousel is the active one (color, name, social icons, press kit).
    Only one column can be active at a time (one card on phones, two stacked cards on tablets). Tapping another card activates it instead. */
 if (matchMedia('(hover:none)').matches) {

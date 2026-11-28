@@ -153,9 +153,6 @@ footer{padding:260px var(--p) 0;overflow:hidden}
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 .ip{position:absolute;left:0;right:0;height:50.3%;background:#000}.ip.top{top:0}.ip.bot{bottom:0}
 #istage{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none;opacity:0} /* mascot DJ; shown once the script is ready */
-.ic,.iskip{position:absolute;z-index:3;bottom:28px;font:500 12px "Plus Jakarta Sans",sans-serif;letter-spacing:.08em;color:var(--mut)}
-.ic{right:var(--p);font-variant-numeric:tabular-nums}
-.iskip{left:var(--p);background:none;border:0;cursor:pointer;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 
 /* menu overlay (mobile and tablet) */
@@ -1011,3 +1008,9 @@ html{scrollbar-gutter:stable}
 .kl-st a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 /* play-count reader iframe: always off screen */
 .kl-stats{position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+/* touch screens: keep the photo on one stable layer. "filter:none" tears the filter layer down and rebuilds it on every card change,
+   which can flash black in mobile and in-app browsers; grayscale(0) looks the same without rebuilding it */
+@media(hover:none){
+  .tal .tcard>img{will-change:filter;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .tal .tw.on .tcard>img,.tal .tw.tap .tcard>img{filter:grayscale(0) contrast(1)}
+}
