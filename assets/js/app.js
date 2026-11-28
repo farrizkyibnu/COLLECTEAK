@@ -1,26 +1,26 @@
 /* ===== Intro fallback ===== */
 (function(){setTimeout(function(){var i=document.getElementById('intro');if(i&&!window.__introRan)i.style.display='none'},6000);})();
-/* ===== Grain + fallback bila library gagal dimuat ===== */
+/* ===== Grain + fallback when a library fails to load ===== */
 (function(){
-/* grain kecil dibuat sekali lewat canvas (lebih ringan dari filter SVG layar penuh di iOS) */
+/* small grain tile generated once on a canvas (lighter than a full-screen SVG filter on iOS) */
 try{var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.getContext('2d'),gi=gx.createImageData(128,128);for(var gi_i=0;gi_i<gi.data.length;gi_i+=4){gi.data[gi_i]=gi.data[gi_i+1]=gi.data[gi_i+2]=255;gi.data[gi_i+3]=Math.random()*140}gx.putImageData(gi,0,0);document.documentElement.style.setProperty('--grain','url('+gc.toDataURL()+')')}catch(e){}
-/* grain abu halus untuk band abu: 256px ditampilkan 128px (2x lebih rapat), alpha rata-rata 3 acak = distribusi lonceng (tanpa titik ekstrem) */
+/* fine grey grain for the grey band: 256px shown at 128px (2x denser), alpha = average of 3 randoms for a bell distribution (no extreme dots) */
 try{var dc=document.createElement('canvas');dc.width=dc.height=256;var dx=dc.getContext('2d'),di=dx.createImageData(256,256);for(var dk=0;dk<di.data.length;dk+=4){di.data[dk]=di.data[dk+1]=di.data[dk+2]=120;di.data[dk+3]=(Math.random()+Math.random()+Math.random())/3*150}dx.putImageData(di,0,0);document.documentElement.style.setProperty('--grain-d','url('+dc.toDataURL()+')')}catch(e){}
-/* kalau library CDN gagal dimuat (offline / diblokir), jangan biarkan layar hitam: tampilkan halaman apa adanya */
+/* if a CDN library fails to load (offline / blocked), never leave a black screen: show the page as is */
 window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger)){document.documentElement.classList.remove('js');var i=document.getElementById('intro');if(i)i.style.display='none'}});
 })();
 /* ===== CTA booking ===== */
-/* CTA brand: buka form booking dengan "Brand event" sudah terpilih (scroll tetap ditangani handler anchor utama) */
+/* brand CTA: open the booking form with "Brand event" preselected (scrolling is still handled by the main anchor handler) */
 (function(){var a=document.querySelector('.lu-cta a');if(!a)return;a.addEventListener('click',function(){var s=document.querySelector('#bform select[name="type"]');if(s)s.value=a.getAttribute('data-prefill')})})();
 /* ===== Visibility observer ===== */
 (function(){if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('off',!e.isIntersecting)})},{rootMargin:'80px'});['top'].forEach(function(i){var h=document.getElementById(i);h&&io.observe(h)});var r=document.querySelector('.run-band');r&&io.observe(r)})();
 /* ===== FAB ===== */
-/* FAB: muncul setelah scroll ±50% layar, sembunyi saat form booking / footer terlihat */
+/* FAB: appears after scrolling about 50% of the screen, hides while the booking form / footer is visible */
 (function(){var f=document.querySelector('.fab');if(!f)return;var t=[].slice.call(document.querySelectorAll('#book,footer')),hid=false;
 function u(){f.classList.toggle('show',scrollY>innerHeight*.5&&!hid)}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._v=e.isIntersecting});hid=t.some(function(x){return x._v});u()},{threshold:.1});t.forEach(function(x){io.observe(x)});
 u();
-/* teks berputar: makin cepat saat scroll (sesuai kecepatan scroll), lalu pelan-pelan kembali normal */
+/* rotating text: spins faster while scrolling (based on scroll speed), then eases back to normal */
 var rg=f.querySelector('.fab-ring'),ly=scrollY,lt=performance.now(),rate=1,raf=0;
 var sa=null;function spin(){if(sa)return sa;sa=(rg.getAnimations&&rg.getAnimations().filter(function(x){return x.animationName==='fabSpin'})[0])||null;return sa}
 function tick(){var a=spin();rate+=(1-rate)*.05;if(rate<1.03)rate=1;if(a)a.playbackRate=rate;raf=rate>1?requestAnimationFrame(tick):0}
@@ -28,8 +28,7 @@ var pend=false;
 addEventListener('scroll',function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;u();var y=scrollY,n=performance.now(),v=Math.abs(y-ly)/Math.max(1,n-lt);ly=y;lt=n;
   var tg=1+Math.min(v*4,9);if(tg>rate)rate+=(tg-rate)*.4;var a=spin();if(a)a.playbackRate=rate;if(!raf)raf=requestAnimationFrame(tick)})},{passive:true});
 })();
-/* setelah View more / See more dibuka, tombolnya terdorong ke bawah layar. Scroll seperlunya (minimal) supaya tombol tetap kelihatan,
-   tapi item baru pertama tidak keluar dari layar. Tidak scroll kalau tombol sudah terlihat. */
+/* after View more / See more opens, the button is pushed down. Scroll only as much as needed to keep it visible without pushing the first new item off screen. No scroll if the button is already visible. */
 function keepToggleInView(btn,first){try{
   var vh=window.innerHeight,dy=btn.getBoundingClientRect().bottom-(vh-28);
   if(first)dy=Math.min(dy,first.getBoundingClientRect().top-vh*.2);
@@ -40,8 +39,7 @@ function keepToggleInView(btn,first){try{
   else window.scrollTo({top:y,behavior:rm?'auto':'smooth'});
 }catch(e){}}
 /* ===== Venues toggle ===== */
-/* venue: View more / View less. Mobile menampilkan 6 dulu (.m ikut disembunyikan), sisanya (.x) disembunyikan di semua ukuran.
-   Animasi: tinggi wall dianimasikan (clip), tile hanya fade (tanpa geser, supaya garis grid tidak bergetar), scroll dijaga saat menutup. */
+/* venues: View more / View less. Mobile shows 6 first (.m is hidden too), the rest (.x) is hidden at every size. Animation: the wall height is animated (clip), tiles only fade (no movement, so grid lines do not shake), scroll position is held when closing. */
 (function(){var w=document.getElementById('wall'),b=document.querySelector('.vm-btn[aria-controls="wall"]');if(!w||!b)return;
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false,g=window.gsap;
 function state(o){b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'View fewer venues':'View more venues')}
@@ -58,7 +56,7 @@ function open(){
   w.classList.add('open');
   var fresh=hid.filter(function(e){return getComputedStyle(e).display!=='none'}).concat(cta);
   w.style.height='';keepToggleInView(b,fresh[0]);
-  /* ringan: tinggi tidak dianimasikan (tidak ada layout per frame), tile baru cuma fade + naik sedikit (opacity/transform saja) */
+  /* lightweight: height is not animated (no per-frame layout), new tiles only fade and rise slightly (opacity/transform only) */
   if(rm||!g){clr(fresh);refresh();busy=false;return}
   g.fromTo(fresh,{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.4,stagger:{amount:.16},ease:'power2.out',clearProps:'opacity,visibility,transform',onComplete:function(){refresh();busy=false}});
 }
@@ -67,7 +65,7 @@ function close(){
   var mob=matchMedia('(max-width:767px)').matches,cta=[].slice.call(w.querySelectorAll('.lg-cta'));
   var tiles=[].slice.call(w.querySelectorAll(mob?'.lg.x,.lg.m':'.lg.x'));
   function collapse(){
-    /* tombol View more dijaga di posisi layar yang sama: scroll dikoreksi sekali, bukan tiap frame */
+    /* keep the View more button at the same screen position: correct the scroll once, not every frame */
     var h0=H(),y0=scrollY;w.classList.remove('open');clr(tiles);w.style.height='';
     var h1=H();setY(y0-(h0-h1));
     if(rm||!g){clr(cta);refresh();busy=false;return}
@@ -78,11 +76,11 @@ function close(){
 }
 b.addEventListener('click',function(){if(busy)return;b.getAttribute('aria-expanded')==='true'?close():open();setTimeout(function(){busy=false},1500)});
 })();
-/* failsafe: CSS menyembunyikan konten selama html.js ada. Kalau script utama gagal jalan (GSAP gagal dimuat, error di WebView lama), lepas class-nya supaya halaman tidak kosong */
+/* failsafe: CSS hides content while html.js is set. If the main script fails (GSAP not loaded, error in an old WebView), remove the class so the page is not blank */
 setTimeout(function(){document.documentElement.classList.remove('js')},6000);
 window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigger)document.documentElement.classList.remove('js')});
 /* ===== Listen (Kolektikan Vol. 1) ===== */
-/* ===== LISTEN: multi-track player. <audio> dari assets/audio + waveform seek + sound pulse dari data audio (tracks-data.js) ===== */
+/* ===== LISTEN: multi-track player. <audio> from assets/audio + waveform seek + sound pulse from audio data (tracks-data.js) ===== */
 (function(){
   var root=document.getElementById('kl'); if(!root) return;
   var rows=[].slice.call(root.querySelectorAll('.kl-row')), n=rows.length;
@@ -95,7 +93,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
 
   var idx=0,playing=false,hasPlayed=false,dur=0,lastSec=-1;
   var growRaf=0,born=0,drag=false,dragRatio=0,hoverRatio=null,vis=false,raf=0;
-  /* satu elemen audio untuk semua track: play() dipanggil langsung di handler tap, jadi jalan juga di in-app browser */
+  /* one audio element for all tracks: play() is called directly in the tap handler, so it also works in in-app browsers */
   var au=new Audio();au.preload='metadata';
   var FPS=window.KL_FPS||40,DATA=window.KL_TRACKS||{},cache=[];
   var spin=null,more=$('klMore'),isOpen=false,busy=false,xs=[].slice.call(root.querySelectorAll('.kl-list li.x'));
@@ -104,7 +102,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
   function now(){return (window.performance&&performance.now)?performance.now():Date.now()}
   function fmt(ms){if(!isFinite(ms)||ms<0)ms=0;var s=Math.floor(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
   function slug(u){return u.replace(/[?#].*$/,'').split('/').pop()}
-  /* judul: semua Plus Jakarta Sans, nama DJ (bagian "(NAMA Edit)") bold caps */
+  /* title: all Plus Jakarta Sans, DJ name (the "(NAME Edit)" part) in bold caps */
   var ALBUM='Kolektikan Vol. 1',curTitle='';
   function paintTitle(){
     elTitle.textContent='';
@@ -119,7 +117,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
   function setTitle(t){curTitle=t;paintTitle()}
   function status(t){elSt.textContent=t||''}
   function isOn(){return playing}
-  /* pesan gagal: desain tetap, hanya muncul teks kecil + link di bawah track */
+  /* failure message: the design stays the same, only a short text + link appears under the track */
   function failed(){
     playing=false;ui();draw();
     var a=document.createElement('a');a.href=rows[idx].dataset.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='listen on SoundCloud';
@@ -153,7 +151,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
     if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
     else ctx.fillRect(x,y,w,h);
   }
-  /* sound pulse: nilai kick/mid/hi di posisi putar sekarang (interpolasi antar frame, jadi halus di 60/120 Hz) */
+  /* sound pulse: kick/mid/high values at the current playback position (interpolated between frames, smooth at 60/120 Hz) */
   var lastKp=-1,PZ=[0,0,0];
   function beatPulse(){
     var e=getData(idx).e,c;PZ=[0,0,0];
@@ -169,7 +167,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
     var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     var dpr=Math.min(window.devicePixelRatio||1,2),W=Math.round(w*dpr),H=Math.round(h*dpr);
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-    var ctx=cv.getContext('2d');/* hapus seluruh buffer: di scaling pecahan (mis. 125%) baris pixel terakhir tidak ikut terhapus kalau pakai ukuran CSS */
+    var ctx=cv.getContext('2d');/* clear the whole buffer: with fractional scaling (e.g. 125%) the last pixel row is missed when clearing by CSS size */
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(dpr,0,0,dpr,0,0);
     var bw=w<360?2:(w<520?2.2:2.6),gap=w<520?1.5:1.8,step=bw+gap,nb=Math.max(10,Math.floor((w+gap)/step));
     var s=getData(idx).s,L=s.length,p=drag?dragRatio:curRatio(),hv=hoverRatio,x0=(w-(nb*step-gap))/2;
@@ -178,13 +176,12 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
       var a=Math.floor(i*L/nb),b=Math.max(a+1,Math.floor((i+1)*L/nb)),m=0;
       for(var k=a;k<b;k++)if(s[k]>m)m=s[k];
       var e=Math.min(1,Math.max(0,(gt-(i/nb)*420)/460));e=1-Math.pow(1-e,3);
-      /* saat main: tinggi bar disisakan ruang (.7) supaya bisa melompat. kick = semua bar naik, paling kuat di sekitar playhead;
-         mid = gelombang yang bergerak dari playhead; hi = kilatan di bar selang-seling */
+      /* while playing, bars keep some headroom so they can jump. kick = all bars rise, strongest near the playhead; mid = a wave travelling from the playhead; high = flicker on alternate bars */
       var pos=(i+.5)/nb,dist=Math.abs(i-p*nb),near=Math.exp(-dist*dist/30);
       var wave=.5+.5*Math.sin(dist*.75-tm*14);
       var fo=z[0]*(.34+.6*near)+z[1]*wave*(.05+.32*near)+(i%2?z[2]*(.04+.22*near):0);
       var room=playing&&!reduce?.6:.9;
-      var up=Math.min(base-1,Math.max(2,m*base*e*(room+fo))),dn=up/base*(h-base-4),x=x0+i*step; /* bayangan sebanding bar, berhenti >=2px di atas tepi bawah */
+      var up=Math.min(base-1,Math.max(2,m*base*e*(room+fo))),dn=up/base*(h-base-4),x=x0+i*step; /* reflection follows the bar and stops at least 2px above the bottom edge */
       var on=pos<=p,pv=!on&&hv!==null&&pos<=hv;
       ctx.fillStyle=on?'#fff':(pv?'rgba(255,255,255,.62)':'rgba(255,255,255,.3)');
       rr(ctx,x,base-up,bw,up,bw/2);
@@ -204,13 +201,13 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
   }
   function kick(){if(!raf&&playing&&vis)raf=requestAnimationFrame(tick)}
 
-  /* piringan: berputar 33 1/3 RPM dengan inersia (GSAP timeScale), CSS animation sebagai cadangan */
+  /* vinyl: spins at 33 1/3 RPM with inertia (GSAP timeScale), CSS animation as the fallback */
   (function(){
     var d=root.querySelector('.kl-disc');
     if(window.gsap&&d&&!reduce){spin=gsap.to(d,{rotation:360,duration:1.8,ease:'none',repeat:-1}).timeScale(0);root.classList.add('gs')}
   })();
 
-  /* See more / See less: tampil top 3, sisanya dibuka lewat tombol */
+  /* See more / See less: the top 3 are shown, the button reveals the rest */
   function lv(){try{return typeof lenis!=='undefined'&&lenis}catch(e){return false}}
   function setY(y){var l=lv();if(l)l.scrollTo(y,{immediate:true,force:true});else window.scrollTo(0,y)}
   function refresh(){if(window.ScrollTrigger)ScrollTrigger.refresh()}
@@ -274,7 +271,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
     route();wake();applyVol();
     var at=au.getAttribute('src'),pr=au.play();
     if(pr&&pr.catch)pr.catch(function(err){
-      /* AbortError = diganti track lain atau di-pause sebelum mulai, bukan kegagalan */
+      /* AbortError = replaced by another track or paused before it started, not a failure */
       if(err&&err.name==='AbortError')return;
       if(au.getAttribute('src')===at)failed();
     });
@@ -282,13 +279,12 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
   }
   function pause(){au.pause();playing=false;lastSec=-1;ui();draw()}
 
-  /* volume: level disimpan di localStorage. Di iOS au.volume diabaikan, jadi di sana volume lewat Web Audio (GainNode) */
+  /* volume: the level is saved in localStorage. iOS ignores au.volume, so volume there goes through Web Audio (GainNode) */
   var vol=1,lastVol=1;
   try{var sv=parseFloat(localStorage.getItem('kl-vol'));if(isFinite(sv)&&sv>=0&&sv<=1)vol=sv}catch(e){}
   if(vol>0)lastVol=vol;
   var canVol=true;try{au.volume=.5;canVol=au.volume===.5}catch(e){canVol=false}
-  /* Web Audio baru dipasang saat volume di iOS perlu di bawah 100%, supaya pemutaran normal tetap lewat <audio> biasa.
-     Harus dipanggil dari interaksi pengguna (geser slider / tap play) agar AudioContext boleh berjalan. */
+  /* Web Audio is only set up when the volume on iOS has to go below 100%, so normal playback stays on plain <audio>. Must be called from a user interaction (slider / play tap) so the AudioContext is allowed to run. */
   var ac=null,gain=null;
   function wake(){if(ac&&ac.state!=='running'){var r=ac.resume();if(r&&r.catch)r.catch(function(){})}}
   function route(){
@@ -346,7 +342,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
   }
   au.addEventListener('play',function(){playing=!au.paused;ui();kick()});
   au.addEventListener('playing',function(){playing=true;hasPlayed=true;status('');ui();kick()});
-  /* pause dari luar (earphone dicabut, telepon masuk); event basi saat ganti track diabaikan lewat au.paused */
+  /* external pause (earphones unplugged, incoming call); stale events during a track change are ignored via au.paused */
   au.addEventListener('pause',function(){if(au.paused&&playing&&!au.ended){playing=false;ui();draw()}});
   au.addEventListener('ended',function(){playing=false;ui();var nx=nextTrack();go(nx.i,nx.auto)});
   au.addEventListener('error',function(){if(au.getAttribute('src'))failed()});
@@ -412,8 +408,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
     }catch(e){}
   }
 
-  /* jumlah play dari SoundCloud: Widget API dipakai HANYA untuk membaca playback_count (tidak pernah memutar apa pun).
-     Iframe-nya ditaruh di luar layar dan dihapus setelah semua angka terbaca. Kalau gagal, angka terakhir tetap tampil. */
+  /* SoundCloud play counts: the Widget API is used ONLY to read playback_count (it never plays anything). Its iframe sits off screen and is removed after all counts are read. On failure the last numbers stay visible. */
   var statsBusy=false;
   function loadApi(){
     if(window.SC&&SC.Widget)return Promise.resolve();
@@ -440,7 +435,7 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
           if(moved||over)return;
           w.getCurrentSound(function(m){
             if(moved||over)return;
-            /* pastikan data milik track ini, bukan sisa track sebelumnya */
+            /* make sure the data belongs to this track, not the previous one */
             if(m&&m.playback_count>0&&(!m.permalink_url||slug(m.permalink_url)===slug(rows[i].dataset.url))){counts[i]=m.playback_count;renderCount(i)}
             next();
           });
@@ -453,14 +448,14 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
     }).catch(function(){statsBusy=false});
   }
 
-  /* init: metadata audio baru dimuat saat section mendekati layar (600px) */
+  /* init: audio metadata is loaded when the section gets close to the screen (600px) */
   rows.forEach(function(_,i){renderCount(i)});
   markActive();setMeta(0);ui();
   var started=false;
   function boot(){
     if(!au.getAttribute('src'))load(idx);
     setTimeout(refreshPlays,800);
-    /* diperbarui tiap 3 menit selama section terlihat */
+    /* refreshed every 3 minutes while the section is visible */
     setInterval(function(){if(vis&&!document.hidden)refreshPlays()},180000);
   }
   if('IntersectionObserver' in window){
@@ -477,56 +472,56 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lenis = null;
 
 gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.config({ ignoreMobileResize: true }); /* address bar HP naik-turun tidak memicu refresh berat */
+ScrollTrigger.config({ ignoreMobileResize: true }); /* the mobile address bar showing/hiding does not trigger a heavy refresh */
 
-/* smooth scroll (Lenis) disinkronkan dengan GSAP */
+/* smooth scroll (Lenis) synced with GSAP */
 if (!reduce && window.Lenis) {
   lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
-const EASE_IO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); /* easeInOutCubic untuk lompatan anchor */
+const EASE_IO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); /* easeInOutCubic for anchor jumps */
 const scrollTo = (id) => (lenis ? lenis.scrollTo(id, { duration: 1.0, easing: EASE_IO }) : $(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
 
-/* navbar sticky: transparan di paling atas, blur + sedikit gelap setelah di-scroll */
+/* sticky navbar: transparent at the very top, blurred and slightly darker after scrolling */
 const nav = $('.nav');
-/* semua state scroll lewat ScrollTrigger (tanpa listener scroll + getBoundingClientRect tiap frame) */
+/* all scroll states go through ScrollTrigger (no scroll listener + getBoundingClientRect every frame) */
 ScrollTrigger.create({ start: 40, end: 'max', toggleClass: { targets: nav, className: 'sc' } });
 ScrollTrigger.create({ start: 60, end: 'max', toggleClass: { targets: document.documentElement, className: 'hs' } });
 const hero = $('.hero');
 ScrollTrigger.create({ trigger: hero, start: 'top bottom', end: 'bottom top', onToggle: (st) => hero.classList.toggle('off', !st.isActive), onRefresh: (st) => hero.classList.toggle('off', !st.isActive) });
 
-/* wordmark footer: pas selebar grid, huruf C rata kiri, ekor K italic tidak terpotong */
+/* footer wordmark: fits the grid width, the C is flush left, the italic K tail is not clipped */
 function fitGiant() {
   const g = $('.giant'), t = g.querySelector('.gt');
   const ctx = document.createElement('canvas').getContext('2d');
   const m = (font, ch) => { ctx.font = font; return ctx.measureText(ch); };
   const c = m('400 100px "Plus Jakarta Sans", system-ui, sans-serif', 'C'), k = m('italic 800 100px "Plus Jakarta Sans", system-ui, sans-serif', 'K');
-  const L = -c.actualBoundingBoxLeft / 100;                           /* jarak tepi kiri tinta C (em) */
+  const L = -c.actualBoundingBoxLeft / 100;                           /* distance from the left edge to the C ink (em) */
   const O = Math.max(0, (k.actualBoundingBoxRight - k.width) / 100);  /* tinta K melewati kotaknya (em) */
   g.style.fontSize = '100px'; t.style.marginLeft = '0'; t.style.paddingRight = '0';
-  const A = t.getBoundingClientRect().width / 100;                    /* lebar teks (em) */
+  const A = t.getBoundingClientRect().width / 100;                    /* text width (em) */
   const fs = g.clientWidth / (A + 0.03 + O - L);
   g.style.fontSize = fs + 'px';
   t.style.marginLeft = (-L * fs) + 'px';
   t.style.paddingRight = ((O + 0.03) * fs) + 'px';
 }
-/* hero: layout murni CSS, tidak ada hitungan JS lagi */
+/* hero: layout is pure CSS, no more JS measuring */
 function fitHero() { const wm = $('.wm'); if (wm) wm.style.fontSize = wm.style.bottom = wm.style.letterSpacing = wm.style.marginLeft = wm.style.alignSelf = ''; }
 document.fonts.ready.then(() => { fitGiant(); fitHero(); });
 
-/* WORDMARK hero: reveal SEKALI setelah intro + hero masuk, lalu kilau putih + glow menyapu. Tanpa loop.
-   Tiga gaya (semua hanya transform/opacity, jalur compositor, tanpa blur per frame):
-     rise      huruf naik dari bawah lewat masker, miring lalu tegak (default)
-     eq        huruf tumbuh dari dasar seperti bar equalizer, dari tengah ke luar
-     assemble  huruf melayang dari segala arah lalu berkumpul membentuk kata
-   Preview cepat tanpa edit kode: tambahkan ?wm=eq atau ?wm=assemble di URL. */
+/* hero WORDMARK: reveals ONCE after the intro and hero are in, then a white shine + glow sweeps across. No loop.
+   Three styles (transform/opacity only, compositor path, no per-frame blur):
+   rise      letters rise through a mask, tilted then upright (default)
+   eq        letters grow from the baseline like equalizer bars, from the center outwards
+   assemble  letters float in from every direction and form the word
+   Quick preview without code changes: add ?wm=eq or ?wm=assemble to the URL. */
 (() => {
   const wm = $('.wm');
   if (!wm || reduce) return;
   const span = wm.firstElementChild, L = [...wm.querySelectorAll('.wl')];
-  L.forEach((l) => (l.dataset.c = l.textContent)); /* teks untuk lapisan glow */
+  L.forEach((l) => (l.dataset.c = l.textContent)); /* text for the glow layer */
   const CLR = 'transform,opacity,visibility,willChange,transformOrigin', MASK = 'inset(-30% -5% 0 -5%)';
   const STY = {
     rise: {
@@ -546,40 +541,40 @@ document.fonts.ready.then(() => { fitGiant(); fitHero(); });
   };
   const S = STY[new URLSearchParams(location.search).get('wm')] || STY.rise;
   let started = false, F = [], G = [];
-  const reveal = () => { wm.style.clipPath = ''; gsap.set(L, { clearProps: CLR }); }; /* transform dilepas supaya shine bisa memotong teks */
-  S.hide(); /* huruf disembunyikan sejak awal supaya tidak berkedip saat hero fade-in */
+  const reveal = () => { wm.style.clipPath = ''; gsap.set(L, { clearProps: CLR }); }; /* release the transform so the shine can clip the text */
+  S.hide(); /* letters are hidden from the start so they do not flash while the hero fades in */
   setTimeout(() => { if (!started) { started = true; reveal(); } }, 12000); /* jaring pengaman */
   window.__wmIntro = () => {
     if (started) return; started = true;
-    if (scrollY > innerHeight * 0.6) return reveal(); /* hero sudah tidak terlihat: langsung tampil */
+    if (scrollY > innerHeight * 0.6) return reveal(); /* the hero is already out of view: show it right away */
     const tl = gsap.timeline({ paused: true });
     S.play(tl);
     tl.add(reveal)
       .add(() => {
         gsap.set(span, { '--sp': '100%' });
-        const sr = span.getBoundingClientRect(); /* posisi tengah tiap huruf (0 sampai 1) untuk menyamakan glow dengan pita */
+        const sr = span.getBoundingClientRect(); /* center of each letter (0 to 1) to sync the glow with the shine band */
         F = L.map((l) => { const r = l.getBoundingClientRect(); return (r.left + r.width / 2 - sr.left) / sr.width; }); G = L.map(() => -1);
         span.classList.add('sh');
       })
-      .to(span, { '--sp': '0%', duration: 1.3, ease: 'sine.inOut', /* warna dasar tetap, hanya pita putih + glow yang lewat */
+      .to(span, { '--sp': '0%', duration: 1.3, ease: 'sine.inOut', /* the base color stays, only the white band + glow passes over */
         onUpdate() {
-          const c = 2 * this.ratio - 0.5; /* posisi tengah pita di lebar teks */
+          const c = 2 * this.ratio - 0.5; /* center of the band across the text width */
           L.forEach((l, i) => {
             const x = 1 - Math.min(Math.abs(c - F[i]) / 0.22, 1), g = Math.round(x * x * (3 - 2 * x) * 100) / 100;
             if (g !== G[i]) { G[i] = g; l.style.setProperty('--g', g); }
           });
         } })
       .add(() => { span.classList.remove('sh'); gsap.set(span, { clearProps: '--sp' }); L.forEach((l) => l.style.removeProperty('--g')); });
-    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(() => tl.play()); /* tunggu font maks 600ms agar tidak melompat */
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(() => tl.play()); /* wait up to 600ms for the font to avoid a jump */
   };
 })();
 let fitT, lastW = innerWidth;
 addEventListener('resize', () => {
-  if (innerWidth === lastW && innerWidth < 1280) return; /* HP: address bar mengubah tinggi saja, tidak perlu hitung ulang */
+  if (innerWidth === lastW && innerWidth < 1280) return; /* phones: the address bar only changes the height, no need to recalculate */
   lastW = innerWidth; clearTimeout(fitT); fitT = setTimeout(() => { fitGiant(); fitHero(); }, 120);
 });
 
-/* menu mobile: buka/tutup dengan satu timeline yang bisa di-reverse */
+/* mobile menu: open/close with one reversible timeline */
 const btn = $('.pill-menu'), menu = $('#menu'), label = btn.querySelector('span');
 const iconGrid = btn.querySelector('svg').outerHTML;
 const iconX = '<svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.4"><path d="M1 1l8 8M9 1l-8 8"/></svg>';
@@ -604,7 +599,7 @@ function setMenu(state) {
     side.inert = !open;
     gsap.to('.side a', { autoAlpha: open ? 1 : 0, x: open ? 0 : 14, duration: reduce ? 0 : 0.2, stagger: open ? 0.025 : 0.012, delay: 0, ease: 'power3.out', overwrite: true });
   } else {
-    open ? tl.timeScale(1).play() : tl.timeScale(2.2).reverse(); /* menutup lebih cepat dari membuka */
+    open ? tl.timeScale(1).play() : tl.timeScale(2.2).reverse(); /* closing is faster than opening */
     menu.inert = !open;
     if (lenis) open ? lenis.stop() : lenis.start();
   }
@@ -613,7 +608,7 @@ function setMenu(state) {
 btn.addEventListener('click', () => setMenu(!open));
 addEventListener('keydown', (e) => e.key === 'Escape' && open && setMenu(false));
 
-/* anchor: desktop = menu samping TETAP terbuka (tutup hanya lewat tombol Close / Esc); mobile/tablet = tutup panel dulu, lalu scroll halus */
+/* anchors: desktop = the side menu STAYS open (closes only via Close / Esc); mobile/tablet = close the panel first, then smooth scroll */
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (!a || a.getAttribute('href') === '#') return;
@@ -622,9 +617,9 @@ document.addEventListener('click', (e) => {
   if (open && !mode) { setMenu(false); setTimeout(go, 300); } else go();
 });
 
-/* navbar pintar: memberi ruang baca saat scroll turun, kembali saat scroll naik, fokus keyboard, menu terbuka, atau dekat atas halaman */
+/* smart navbar: gives reading room on scroll down, returns on scroll up, keyboard focus, open menu, or near the top of the page */
 if (!reduce) {
-  /* hide/show lewat class (transisi CSS di compositor, bukan tween JS per frame) + ambang gerak: sembunyi setelah turun 24px, muncul setelah naik 12px, supaya tidak kedip saat momentum/rubber-band di HP */
+  /* hide/show with a class (CSS transition on the compositor, not a per-frame JS tween) + movement threshold: hide after 24px down, show after 12px up, so it does not flicker during momentum/rubber-band on phones */
   let hid = false, lastY = scrollY, acc = 0;
   const setHide = (h) => { if (h !== hid) { hid = h; nav.classList.toggle('nh', h); } };
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (st) => {
@@ -639,18 +634,18 @@ if (!reduce) {
 
 /* ===== INTRO + SCROLL ANIMASI ===== */
 if (!reduce) {
-  /* state awal animasi scroll, lalu lepas anti-flash (dalam 1 task yang sama, tanpa paint di antaranya) */
+  /* initial state of scroll animations, then release anti-flash (in the same task, with no paint in between) */
   gsap.set('.rv', { autoAlpha: 0, y: 36 }); gsap.set('.stg', { autoAlpha: 0, y: 48 });
   document.documentElement.classList.remove('js');
-  /* intro hero: dimainkan setelah opening selesai */
+  /* hero intro: plays after the opening finishes */
   const heroTl = gsap.timeline({ paused: true })
     .from('.hero-bg', { scale: 1.15, duration: 1.2, ease: 'power3.out' }, 0)
-    .call(() => window.__wmIntro && window.__wmIntro(), null, 0.05) /* wordmark langsung mulai, tidak menunggu animasi hero lain selesai */
+    .call(() => window.__wmIntro && window.__wmIntro(), null, 0.05) /* the wordmark starts right away, without waiting for the other hero animations */
     .from('.nav, .hero-cta', { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.1)
-    .fromTo('.hero .scue', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,visibility,transform' }, 0.4); /* cue: fromTo eksplisit agar tidak bentrok dengan transition CSS-nya */
+    .fromTo('.hero .scue', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,visibility,transform' }, 0.4); /* cue: explicit fromTo so it does not clash with its CSS transition */
 
-  /* ===== OPENING: maskot DJ (animasinya di intro-dj.js) ===== */
-  const INTRO_ONCE = true; /* true = hanya sekali per sesi (disarankan saat live). Paksa tampil: tambahkan ?intro di URL */
+  /* ===== OPENING: mascot DJ (animation lives in intro-dj.js) ===== */
+  const INTRO_ONCE = true; /* true = once per session only (recommended when live). To force it, add ?intro to the URL */
   const intro = $('#intro');
   let seen = false;
   try { seen = INTRO_ONCE && sessionStorage.getItem('ctk-intro') && !/[?&]intro/.test(location.search); } catch (e) {}
@@ -661,16 +656,16 @@ if (!reduce) {
     window.playDjIntro({ intro, heroTl, lenis });
   }
   gsap.to('.hero-bg', { yPercent: 12, ease: 'none', force3D: true, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }); /* parallax */
-  /* kedalaman: wordmark dan teks hero naik lebih cepat dari foto latar (yPercent terpisah dari animasi masuk yang memakai y) */
+  /* depth: the wordmark and hero text move up faster than the background photo (yPercent is separate from the entrance animation, which uses y) */
   const HERO_ST = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to('.wm', { yPercent: -16, ease: 'none', force3D: true, scrollTrigger: HERO_ST });
   gsap.to('.hero-cta', { yPercent: -8, ease: 'none', force3D: true, scrollTrigger: HERO_ST });
-  gsap.matchMedia().add('(min-width: 768px)', () => { /* gallery: kolom bergerak dengan kecepatan berbeda (di HP kolom di-flatten, jadi dilewati) */
+  gsap.matchMedia().add('(min-width: 768px)', () => { /* gallery: columns move at different speeds (columns are flattened on phones, so this is skipped) */
     gsap.utils.toArray('.gal .col').forEach((c, i) => { const v = i % 2 ? 44 : 14; gsap.fromTo(c, { y: v }, { y: -v, ease: 'none', force3D: true, scrollTrigger: { trigger: '.gal', start: 'top bottom', end: 'bottom top', scrub: true } }); });
   });
-  const REV = { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity,visibility' }; /* clearProps: layer GPU dilepas setelah selesai */
+  const REV = { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity,visibility' }; /* clearProps: the GPU layer is released when done */
   ScrollTrigger.batch('.rv', { start: 'top 90%', end: 'max', once: true, onEnter: (b) => gsap.to(b, REV) });
-  ScrollTrigger.batch('.stg', { start: 'top 94%', end: 'max', once: true, onEnter: (b) => gsap.to(b, REV) }); /* kartu muncul bergantian */
+  ScrollTrigger.batch('.stg', { start: 'top 94%', end: 'max', once: true, onEnter: (b) => gsap.to(b, REV) }); /* cards appear one after another */
 }
 
 /* ===== CAROUSEL: drag mouse + snap + marker ===== */
@@ -688,10 +683,10 @@ function drag(el, onEnd) {
   el.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 }
 
-/* ===== ABOUT: warna kata naik level mengikuti scroll (redup -> terang). Tanpa JS / reduced motion = warna akhir langsung ===== */
+/* ===== ABOUT: word colors brighten with scroll (dim -> bright). Without JS / with reduced motion = final colors right away ===== */
 (() => {
   const root = $('#about'); if (!root) return;
-  const split = (el) => { /* bungkus tiap kata dengan <span class="cw">, <em> ikut terjaga */
+  const split = (el) => { /* wrap each word in <span class="cw">, keeping <em> */
     [...el.childNodes].forEach((n) => {
       if (n.nodeType === 3) {
         const f = document.createDocumentFragment();
@@ -705,11 +700,11 @@ function drag(el, onEnd) {
     });
   };
   root.querySelectorAll('.abt-h, .abt-p').forEach(split);
-  /* desktop/tablet: blok teks dipepetkan ke kanan, lebarnya = baris terpanjang, jadi ujung kanan teks sejajar dengan ujung tombol Contact di navbar (dan tepi kanan kartu performer) */
+  /* desktop/tablet: push the text block to the right, width = longest line, so its right edge lines up with the navbar Contact button (and the right edge of the performer cards) */
   const body = root.querySelector('.abt-body'), words = [...root.querySelectorAll('.abt-p .cw')];
   const fit = () => {
     body.style.width = ''; body.style.justifySelf = '';
-    return; /* about rata tengah: tidak ada penyejajaran ke kanan */
+    return; /* about is centered: no right alignment */
     const l = body.getBoundingClientRect().left;
     const r = Math.max(...words.map((w) => w.getBoundingClientRect().right));
     body.style.width = Math.ceil(r - l) + 'px'; body.style.justifySelf = 'end';
@@ -719,29 +714,37 @@ function drag(el, onEnd) {
   if (reduce) return;
   const DIM = '#3a3f4a';
   const mm = gsap.matchMedia();
-  const lit = (words, dim = DIM) => { /* warna akhir diambil dari CSS, jadi level tiap kata (abu / putih) tetap diatur di stylesheet */
+  const lit = (words, dim = DIM) => { /* final colors come from CSS, so each word's level (grey / white) stays in the stylesheet */
     const to = words.map((w) => getComputedStyle(w).color);
     gsap.fromTo(words, { color: dim }, { color: (i) => to[i], ease: 'none', stagger: 0.12, duration: 0.3,
       scrollTrigger: { trigger: '.abt-in', start: 'top 80%', end: 'bottom 52%', scrub: 0.6 } });
   };
   mm.add('(min-width:768px)', () => { lit([...root.querySelectorAll('.abt-h .cw, .abt-p .cw')]); });
-  mm.add('(max-width:767px)', () => { lit([...root.querySelectorAll('.abt-p .cw')], '#7b8190'); }); /* mobile: headline identitas statis (selalu terbaca), hanya paragraf yang menyala; awal redup dinaikkan agar kontras cukup */
+  mm.add('(max-width:767px)', () => { lit([...root.querySelectorAll('.abt-p .cw')], '#7b8190'); }); /* mobile: the identity headline is static (always readable), only the paragraph lights up; the starting dim is raised for enough contrast */
 })();
 drag($('.tal'));
 const tal = $('.tal'), tbar = $('.tprog i');
-const tprog = () => { /* lebar bar = porsi yang terlihat, posisinya mengikuti scroll */
-  const sw = tal.scrollWidth, cw = tal.clientWidth, w = Math.min(100, (cw / sw) * 100), r = tal.scrollLeft / Math.max(1, sw - cw);
-  tbar.style.width = w + '%'; tbar.style.marginLeft = r * (100 - w) + '%';
+/* progress bar: sizes are measured only on resize; while scrolling only a transform changes (no layout work), at most once per frame */
+let tmax = 1, tshare = 1, tframe = 0;
+const tmeasure = () => {
+  const sw = tal.scrollWidth, cw = tal.clientWidth;
+  tmax = Math.max(1, sw - cw); tshare = Math.min(1, cw / sw);
+  tbar.style.width = tshare * 100 + '%'; tprog();
 };
-tal.addEventListener('scroll', tprog, { passive: true }); addEventListener('resize', tprog); tprog();
+const tprog = () => {
+  const r = Math.min(1, Math.max(0, tal.scrollLeft / tmax));
+  tbar.style.transform = `translateX(${(r * (1 - tshare)) / tshare * 100}%)`;
+};
+tal.addEventListener('scroll', () => { if (!tframe) tframe = requestAnimationFrame(() => { tframe = 0; tprog(); }); }, { passive: true });
+addEventListener('resize', tmeasure); tmeasure();
 
-/* SoundCloud / Press Kit tanpa link (href="#"): tombol tetap tampil aktif, klik tidak melakukan apa-apa */
+/* SoundCloud / Press Kit without a link (href="#"): the button still looks active, clicking does nothing */
 document.querySelectorAll('.tsc, .tpk-btn, .soc a[href="#"], a[data-presskit][href="#"]').forEach((a) => {
-  if (a.getAttribute('href') !== '#') return; /* link belum ada: tombol tetap tampil aktif, tapi klik tidak melakukan apa-apa */
+  if (a.getAttribute('href') !== '#') return; /* no link yet: the button still looks active, but clicking does nothing */
   a.removeAttribute('target'); a.setAttribute('aria-label', a.getAttribute('aria-label').replace(/ \(opens.*\)/, ''));
   a.addEventListener('click', (e) => e.preventDefault());
 });
-/* popup "Coming soon": tombol Press kit yang ditandai data-soon (belum ada link) membuka popup; tutup lewat tombol Close, klik area blur, atau Esc */
+/* "Coming soon" popup: Press kit buttons marked data-soon (no link yet) open it; close with the Close button, a click on the blurred area, or Esc */
 {
   const pop = $('#soon'), pt = $('#soonT'), pp = $('#soonP'), px = pop.querySelector('.soon-x');
   let from = null;
@@ -756,11 +759,11 @@ document.querySelectorAll('.tsc, .tpk-btn, .soc a[href="#"], a[data-presskit][hr
   pop.addEventListener('click', (e) => { if (e.target === pop) setSoon(false); });
   addEventListener('keydown', (e) => { if (pop.classList.contains('on')) { if (e.key === 'Escape') { e.stopPropagation(); setSoon(false); } else if (e.key === 'Tab') { e.preventDefault(); px.focus(); } } }, true);
 }
-/* video loop: AUTOPLAY (muted + loop), jeda hanya saat di luar layar (hemat baterai). Kalau browser menahan autoplay (mis. Low Power Mode iOS), dicoba lagi pada sentuhan pertama */
+/* video loop: AUTOPLAY (muted + loop), paused only while off screen (saves battery). If the browser holds autoplay (e.g. iOS Low Power Mode), retry on the first touch */
 {
   const tv = $('.tloop');
   if (tv) {
-    tv.muted = true; tv.defaultMuted = true; tv.setAttribute('muted', ''); tv.setAttribute('playsinline', ''); /* Safari: harus muted agar boleh autoplay */
+    tv.muted = true; tv.defaultMuted = true; tv.setAttribute('muted', ''); tv.setAttribute('playsinline', ''); /* Safari: must be muted to be allowed to autoplay */
     let vis = false;
     const sync = () => { vis ? tv.play().catch(() => {}) : tv.pause(); };
     new IntersectionObserver(([e]) => { vis = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe(tv);
@@ -770,11 +773,11 @@ document.querySelectorAll('.tsc, .tpk-btn, .soc a[href="#"], a[data-presskit][hr
   }
 }
 
-/* ===== LATEST VIDEOS: klik thumbnail = putar di tempat (youtube-nocookie); kalau iframe diblokir, buka YouTube di tab baru ===== */
+/* ===== LATEST VIDEOS: click a thumbnail to play in place (youtube-nocookie); if the iframe is blocked, open YouTube in a new tab ===== */
 document.querySelectorAll('.vid').forEach((a) => a.addEventListener('click', (e) => {
-  if (location.protocol === 'file:') return; /* dibuka dari file lokal: YouTube menolak embed tanpa referrer (error 153), jadi biarkan link membuka YouTube di tab baru */
+  if (location.protocol === 'file:') return; /* opened from a local file: YouTube rejects embeds without a referrer (error 153), so let the link open YouTube in a new tab */
   e.preventDefault();
-  document.querySelectorAll('.vthumb iframe').forEach((x) => { x.parentElement.classList.remove('on'); x.remove(); }); /* satu video aktif sekaligus */
+  document.querySelectorAll('.vthumb iframe').forEach((x) => { x.parentElement.classList.remove('on'); x.remove(); }); /* only one active video at a time */
   const t = a.querySelector('.vthumb'), f = document.createElement('iframe');
   f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.id}?autoplay=1&rel=0&playsinline=1`;
   f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true; f.title = a.getAttribute('aria-label');
@@ -786,9 +789,9 @@ document.addEventListener('securitypolicyviolation', (e) => {
   if (f) { const id = f.closest('.vid').dataset.id; f.parentElement.classList.remove('on'); f.remove(); window.open('https://youtu.be/' + id, '_blank', 'noopener'); }
 });
 
-/* ===== ABOUT count-up, status event, form booking, tombol Book mobile, kursor ===== */
+/* ===== ABOUT count-up, event status, booking form, mobile Book button, cursor ===== */
 const stm = $('#statement');
-if (stm && !reduce) { /* kata-kata redup lalu menyala satu per satu mengikuti scroll */
+if (stm && !reduce) { /* words start dim and light up one by one with scroll */
   const ws = stm.querySelectorAll('.w'); gsap.set(ws, { opacity: 0.16 });
   gsap.to(ws, { opacity: 1, ease: 'none', stagger: 0.12, duration: 0.3, scrollTrigger: { trigger: stm, start: 'top 82%', end: 'bottom 48%', scrub: 0.6 } });
 }
@@ -807,7 +810,7 @@ if (WA && bk) {
   bk.setAttribute('aria-label', 'Book us on WhatsApp (opens in a new tab)');
 }
 
-/* mobile: tombol Contact di navbar muncul setelah hero, hilang saat sudah sampai form booking */
+/* mobile: the navbar Contact button appears after the hero and disappears at the booking form */
 ScrollTrigger.create({ start: () => innerHeight * 0.8, endTrigger: '#book', end: 'top 85%', invalidateOnRefresh: true, toggleClass: { targets: nav, className: 'ct' } });
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 
@@ -822,12 +825,45 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
   document.addEventListener('mouseleave', () => cur.classList.remove('on'));
 }
 
-/* talent: di layar sentuh, kartu yang berada di tengah carousel jadi aktif (warna, nama di tengah, kartu naik, pil IG + ikon SoundCloud + Press Kit muncul). Tap kartu = aktifkan manual */
+/* performers on touch screens: the column closest to the center of the carousel is the active one (color, name, social icons, press kit).
+   Only one column can be active at a time (one card on phones, two stacked cards on tablets). Tapping another card activates it instead. */
 if (matchMedia('(hover:none)').matches) {
-  const tws = [...document.querySelectorAll('.tw:not(.tw-cta)')];
-  const tio = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('on', e.isIntersecting)), { root: $('.tal'), rootMargin: '0px -36% 0px -36%' });
-  tws.forEach((w) => tio.observe(w));
-  tws.forEach((w) => w.addEventListener('click', (e) => { if (e.target.closest('a')) return; const was = w.classList.contains('tap'); tws.forEach((x) => x.classList.remove('tap')); if (!was) w.classList.add('tap'); }));
+  const box = $('.tal'), tws = [...box.querySelectorAll('.tw:not(.tw-cta)')], all = [...box.querySelectorAll('.tw')];
+  let cols = [], current = null, frame = 0, seen = false;
+  const measure = () => { /* column centers in scroll coordinates; offsetLeft ignores the reveal transform */
+    const map = new Map();
+    all.forEach((w) => {
+      const x = w.offsetLeft - all[0].offsetLeft + w.offsetWidth / 2 + parseFloat(getComputedStyle(box).paddingLeft);
+      if (!map.has(x)) map.set(x, []);
+      if (tws.includes(w)) map.get(x).push(w);
+    });
+    cols = [...map].map(([x, items]) => ({ x, items }));
+  };
+  const pick = () => {
+    frame = 0; if (!seen || !cols.length) return;
+    const mid = box.scrollLeft + box.clientWidth / 2;
+    let best = cols[0];
+    cols.forEach((c) => { if (Math.abs(c.x - mid) < Math.abs(best.x - mid)) best = c; });
+    /* hysteresis: switch only when the new column is clearly closer, so the state does not flicker at the halfway point */
+    if (current && best !== current && Math.abs(current.x - mid) - Math.abs(best.x - mid) < 24) best = current;
+    if (best === current) return;
+    current = best;
+    tws.forEach((w) => { w.classList.toggle('on', best.items.includes(w)); w.classList.remove('tap'); });
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(pick); };
+  const reset = () => { measure(); current = null; queue(); };
+  box.addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', reset);
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    if (seen) reset(); else { current = null; tws.forEach((w) => w.classList.remove('on', 'tap')); }
+  }).observe(box);
+  tws.forEach((w) => w.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    if (w.classList.contains('on')) return; /* already active */
+    tws.forEach((x) => x.classList.remove('on', 'tap'));
+    w.classList.add('tap');
+  }));
 }
 
 /* Wordmark footer: partikel melayang, membentuk COLLECTEAK, bertahan, pecah, loop (10 detik). */
@@ -898,7 +934,7 @@ if (matchMedia('(hover:none)').matches) {
       x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
       const LS = -0.03 * fs, hasLS = 'letterSpacing' in x;
       if (hasLS) x.letterSpacing = LS + 'px';
-      const put = (t, px) => { if (hasLS) return x.fillText(t, px, base); for (const ch of t) { x.fillText(ch, px, base); px += x.measureText(ch).width + LS; } }; /* Safari: tanpa canvas letterSpacing */
+      const put = (t, px) => { if (hasLS) return x.fillText(t, px, base); for (const ch of t) { x.fillText(ch, px, base); px += x.measureText(ch).width + LS; } }; /* Safari: no canvas letterSpacing */
       x.font = `400 ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`; put('COLLEC', a.left - rr.left);
       x.font = `italic 800 ${fs}px "Plus Jakarta Sans", system-ui, sans-serif`; put('TEAK', b.left - rr.left);
       const d = x.getImageData(0, 0, w, h).data, pts = [];
@@ -934,7 +970,7 @@ if (matchMedia('(hover:none)').matches) {
     }
     build();
 
-    /* GPU/OS bisa membuang konteks WebGL (memori penuh, tab lama di background): tanpa handler, canvas jadi kotak gelap */
+    /* the GPU/OS can drop the WebGL context (low memory, old background tab): without a handler the canvas turns into a dark box */
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; cv.style.visibility = 'hidden'; gt.style.opacity = 1; }, false);
     cv.addEventListener('webglcontextrestored', () => { lost = false; renderer.setClearColor(0x000000, 0); build(); cv.style.visibility = ''; render(); }, false);
 
@@ -944,28 +980,28 @@ if (matchMedia('(hover:none)').matches) {
       u.uM.value.set(e.clientX - r.left, r.height - (e.clientY - r.top));
     }, { passive: true });
 
-    /* mulai di fase hold (4,5 s) supaya teks solid yang sudah tampil tidak melompat */
+    /* start in the hold phase (4.5 s) so the solid text already on screen does not jump */
     const t0 = performance.now() - 5400;
     let ticking = false;
     const render = () => {
       if (document.hidden || !points || lost || !cam) return;
       const t = ((performance.now() - t0) / 1000) % CYCLE;
       u.uT.value = t;
-      /* menyatu: partikel -> teks solid putih polos (tanpa glitch, kilau, atau noise) */
-      /* partikel sudah ~97% mendarat di t=2,6-3,2 s: teks solid fade-in di jendela itu, partikel ikut hilang (tanpa titik tersisa) */
+      /* merge: particles -> plain solid white text (no glitch, shine, or noise) */
+      /* particles are about 97% landed at t=2.6-3.2 s: the solid text fades in during that window and the particles fade out (no dots left) */
       const solid = ss(3.1, 3.8, t) * (1 - ss(6.4, 6.7, t));
       gt.style.opacity = solid;
       u.uSolid.value = solid;
       renderer.render(scene, cam);
     };
-    /* loop hanya berjalan saat footer terlihat (sebelumnya rAF jalan terus walau di luar layar) */
+    /* the loop only runs while the footer is visible (before, rAF kept running off screen) */
     onVis = () => { if (visible && !ticking) { render(); gsap.ticker.add(render); ticking = true; } else if (!visible && ticking) { gsap.ticker.remove(render); ticking = false; if (!lost) renderer.clear(); } };
     document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && !lost) render(); });
     onVis();
   }
 })();
 
-/* thumbnail YouTube: kalau maxresdefault tidak ada, pakai hqdefault; kalau tetap gagal, sembunyikan. Pengganti atribut onerror inline (CSP script-src tanpa 'unsafe-inline') */
+/* YouTube thumbnails: if maxresdefault is missing, use hqdefault; if that fails too, hide it. Replaces the inline onerror attribute (CSP script-src without 'unsafe-inline') */
 document.addEventListener('error', (e) => {
   const t = e.target;
   if (!t || t.tagName !== 'IMG' || !t.closest('.vthumb')) return;

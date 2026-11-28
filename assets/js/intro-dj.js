@@ -1,14 +1,14 @@
-/* ===== OPENING: maskot DJ =====
-   Lari masuk -> ngerem/ngepot -> keluarin CDJ -> scratch -> tirai terbelah, lalu hero masuk.
-   Dipanggil dari app.js. Markup SVG-nya ada di #intro (index.html), butuh GSAP. */
+/* ===== OPENING: mascot DJ =====
+   Runs in -> brakes/skids -> pulls out the CDJs -> scratches -> curtains split, then the hero enters.
+   Called from app.js. The SVG markup is inside #intro (index.html). Requires GSAP. */
 window.playDjIntro = ({ intro, heroTl, lenis }) => {
   const $ = (s) => document.querySelector(s);
     const svg = $('#istage'), cnt = $('.ic'), fx = $('#fx'), NS = 'http://www.w3.org/2000/svg';
     const E = {};
     ['cb', 'cf', 'dk', 'legL', 'legR', 'armL', 'armR', 'shoeL', 'shoeR', 'gloveL', 'gloveR', 'gsL', 'gcL', 'gsR', 'gcR', 'plat', 'platL', 'led', 'knob', 'vu', 'eqi', 'spd']
-      .forEach((n) => (E[n] = [...svg.querySelectorAll(`[data-p="${n}"]`)])); /* tiap bagian ada 2: lapisan outline putih + lapisan warna */
+      .forEach((n) => (E[n] = [...svg.querySelectorAll(`[data-p="${n}"]`)])); /* each part exists twice: white outline layer + color layer */
     const all = (n, f) => E[n].forEach(f);
-    const fit = () => { /* skala adegan mengikuti layar (meja DJ ±1060 unit lebar); viewBox mengikuti rasio layar */
+    const fit = () => { /* scene scale follows the screen (the DJ table is about 1060 units wide); the viewBox follows the screen ratio */
       const k = innerWidth >= innerHeight ? Math.min((innerHeight * 0.6) / 760, (innerWidth * 0.82) / 1060) : (innerWidth * 0.94) / 1060;
       const Wv = innerWidth / k, Hv = innerHeight / k;
       svg.setAttribute('viewBox', `${350 - Wv / 2} ${370 - Hv / 2} ${Wv} ${Hv}`);
@@ -19,9 +19,9 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
     const tl = gsap.timeline({ paused: true, onComplete: () => { intro.remove(); document.documentElement.style.overflow = ''; lenis && lenis.start(); } });
 
     /* ---------- RIG ----------
-       Maskot menghadap KIRI: lari dari kanan ke kiri layar. Badan/sarung tangan/sepatu = trace vektor logo; tangan & kaki = selang karet.
-       Setup DJ: CDJ kiri + mixer + CDJ kanan. Tangan kiri (layar) menggeser crossfader mixer, tangan kanan menyentuh jog wheel CDJ kanan (scratch).
-       pose = 20 angka: wristL(2) wristR(2) ankleL(2) ankleR(2) | bulge armL(2) armR(2) legL(2) legR(2) | rot shoeL shoeR + tambahan rot gloveL gloveR */
+       The mascot faces LEFT: it runs from right to left. Body/gloves/shoes = vector trace of the logo; arms and legs = rubber hose.
+       DJ setup: left CDJ + mixer + right CDJ. The left hand (on screen) moves the mixer crossfader, the right hand touches the right CDJ jog wheel (scratch).
+       pose = 20 numbers: wristL(2) wristR(2) ankleL(2) ankleR(2) | bulge armL(2) armR(2) legL(2) legR(2) | rot shoeL shoeR + extra rot gloveL gloveR */
     const REST = [88, 214, 615, 388, 302, 506, 437, 497, -41, 52, 50, -49, 8, 6, -16, 34, 0, 0, 0, 0];
     const BRAKE = [55, 120, 665, 170, 215, 550, 140, 525, -30, 20, 40, -10, -30, -40, -30, -40, 35, 40, 0, 0];
     const run = (p) => { const c = Math.cos, s = Math.sin, m = Math.max, a = p, b = p + Math.PI;
@@ -31,22 +31,22 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
     const S = { bx: Wv / 2 + 450, by: 0, br: -7, sx: 1, sy: 1, tw: 0, ph: 0, dk: 0, pr: 0, pl: 0, ja: 0, kxo: 0, lq: 0, lift: 1, llift: 1, eq: 0, nod: 0, nod2: 0, sway: 0, w: { rest: 0, run: 1, brake: 0, dj: 0 }, thL: 0, thR: 0 };
     const SH_L = [150, 303], SH_R = [536, 306], HIP_L = [335, 392], HIP_R = [356, 395];
     const limb = (x0, y0, x1, y1, bx, by) => `M${x0} ${y0}Q${(x0 + x1) / 2 + bx} ${(y0 + y1) / 2 + by} ${x1} ${y1}`;
-    /* sudut sarung tangan mengikuti arah lengan di pergelangan (kiri: acuan "atas", kanan: acuan "bawah") */
+    /* glove angle follows the arm direction at the wrist (left: "up" reference, right: "down" reference) */
     const tang = (sh, wx, wy, bx, by) => [wx - ((sh[0] + wx) / 2 + bx), wy - ((sh[1] + wy) / 2 + by)];
     const REF_L = (() => { const t = tang(SH_L, REST[0], REST[1], REST[8], REST[9]); return Math.atan2(t[0], -t[1]) * 180 / Math.PI; })();
     const REF_R = (() => { const t = tang(SH_R, REST[2], REST[3], REST[10], REST[11]); return Math.atan2(-t[0], t[1]) * 180 / Math.PI; })();
     all('gcL', (e) => e.setAttribute('transform', `rotate(${REF_L + 180}) scale(-1 1)`)); all('gcR', (e) => e.setAttribute('transform', `rotate(${REF_R})`));
         const unwrap = (a, prev) => { while (a - prev > 180) a -= 360; while (a - prev < -180) a += 360; return a; };
-    /* cari posisi pergelangan agar tangan (sepanjang len) tepat menempel di titik kontak (cx,cy) */
+    /* find the wrist position so the hand (length len) lands exactly on the contact point (cx,cy) */
     const reach = (sh, cx, cy, bx, by, len) => { let wx = cx, wy = cy;
       for (let i = 0; i < 4; i++) { const t = tang(sh, wx, wy, bx, by), n = Math.hypot(t[0], t[1]) || 1; wx = cx - (len * t[0]) / n; wy = cy - (len * t[1]) / n; }
       return [wx, wy]; };
     const JOG = [664.2, 598.4], JOGL = [35.7, 598.4], XF_Y = 643.9, EQ = [314.6, 557.8];
-    const DJB = 60; /* badan merunduk 60 unit di belakang meja */
+    const DJB = 60; /* the body leans down 60 units behind the table */
     let dkShown = false, lastCnt = '', lastCg = -1;
     function render() {
       const w = S.w, P = new Array(20).fill(0);
-      /* titik kontak: kanan = busur di jog wheel (sudut = 215 + ja), kiri = crossfader -> knob EQ (lq 0..1); lift = tangan terangkat dari permukaan */
+      /* contact points: right = arc on the jog wheel (angle = 215 + ja), left = crossfader -> EQ knob (lq 0..1); lift = hand raised off the surface */
       const ang = ((215 + S.ja) * Math.PI) / 180, kx = 350 + S.kxo;
       const rcx = JOG[0] + 75 * Math.cos(ang), rcy = JOG[1] + 75 * 0.41 * Math.sin(ang) - 24 * S.lift;
       const lcx = kx + (EQ[0] - kx) * S.lq, lcy = XF_Y - 12 + (EQ[1] - 8 - (XF_Y - 12)) * S.lq - 24 * S.llift;
@@ -63,7 +63,7 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
       const gl = S.thL - REF_L + P[18], gr = S.thR - REF_R + P[19];
       const T = (x, y, r, k = 1) => `translate(${x} ${y}) rotate(${r}) scale(${k})`, shk = Math.max(0.001, 1 - w.dj * 1.6);
       all('gloveL', (e) => e.setAttribute('transform', T(P[0], P[1], gl))); all('gloveR', (e) => e.setAttribute('transform', T(P[2], P[3], gr)));
-      /* sarung tangan kepalan (lari/ngerem) cross-fade ke tangan telapak datar (main DJ) */
+      /* fist gloves (run/brake) cross-fade into flat open hands (DJing) */
       const cg = Math.round(Math.max(0, Math.min(1, (w.dj - 0.25) / 0.5)) * 20) / 20;
       if (cg !== lastCg) { lastCg = cg; ['gsL', 'gsR'].forEach((n) => all(n, (e) => e.setAttribute('opacity', 1 - cg))); ['gcL', 'gcR'].forEach((n) => all(n, (e) => e.setAttribute('opacity', cg))); }
       all('shoeL', (e) => e.setAttribute('transform', T(P[4], P[5], P[16], shk))); all('shoeR', (e) => e.setAttribute('transform', T(P[6], P[7], P[17], shk)));
@@ -78,7 +78,7 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
         all('led', (e) => e.setAttribute('stroke-opacity', 0.55 + 0.45 * S.nod));
         all('knob', (e) => e.setAttribute('transform', `translate(${kx} ${XF_Y})`));
         all('eqi', (e) => e.setAttribute('transform', `rotate(${S.eq} ${e.dataset.cx} ${e.dataset.cy})`));
-        /* VU mengikuti ketukan: channel 0/2 = kick di ketukan, channel 1/3 = hi-hat di off-beat */
+        /* VU meters follow the beat: channels 0/2 = kick on the beat, channels 1/3 = hi-hat on the off-beat */
         const lv = [0.12 + 0.8 * S.nod, 0.12 + 0.8 * S.nod2, 0.1 + 0.7 * S.nod, 0.1 + 0.7 * S.nod2];
         all('vu', (e) => e.setAttribute('fill-opacity', lv[+e.dataset.c] > (+e.dataset.k + 0.5) / 5 ? 1 : 0.22));
       }
@@ -98,15 +98,15 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
 
     /* ---------- TIMELINE ---------- */
     const T0 = 0.1, RUN = 0.85, TB = T0 + RUN, TS = 1.9, SC = TS + 0.9;
-    /* 1) lari masuk dari kanan layar ke kiri (melangkah maju) */
+    /* 1) run in from the right of the screen to the left (stepping forward) */
     tl.to(S, { bx: 260, duration: RUN, ease: 'none' }, T0).to(S, { ph: (RUN / 0.3) * Math.PI * 2, duration: RUN, ease: 'none' }, T0);
-    /* 2) ngerem + ngepot: badan condong ke belakang, kaki meluncur ke depan, badan "meliuk" (skew + squash) sambil menggeser, debu beterbangan */
+    /* 2) brake + skid: the body leans back, the feet slide forward, the body bends (skew + squash) while sliding, dust flies */
     tl.to(S.w, { run: 0, brake: 1, duration: 0.12, ease: 'power2.out' }, TB)
       .to(S, { br: 22, sy: 0.93, sx: 1.06, by: 8, duration: 0.16, ease: 'power2.out' }, TB)
       .to(S, { bx: 0, duration: 0.95, ease: 'power3.out' }, TB)
       .to(S, { tw: 1, duration: 0.28, ease: 'power2.out' }, TB + 0.1).to(S, { tw: 0, duration: 0.7, ease: 'elastic.out(1,0.45)' }, TB + 0.38);
     for (let i = 0; i < 10; i++) tl.call(() => puff(S.bx + 230 + Math.random() * 130, 650 + Math.random() * 14, 1, 1), null, TB + 0.05 + i * 0.075);
-    /* 3) berdiri, lompat kecil, setup CDJ + mixer "dikeluarkan" (pop + debu + kilau), badan merunduk di belakang meja */
+    /* 3) stand up, small hop, the CDJs + mixer are "pulled out" (pop + dust + sparkle), then lean down behind the table */
     tl.to(S.w, { brake: 0, rest: 1, duration: 0.25, ease: 'power2.out' }, TS)
       .to(S, { br: 0, sx: 1, sy: 1, duration: 0.3, ease: 'back.out(2)' }, TS)
       .to(S, { by: -38, duration: 0.14, ease: 'power2.out' }, TS + 0.05).to(S, { by: 0, duration: 0.14, ease: 'power2.in' }, TS + 0.19)
@@ -114,13 +114,13 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
       .to(S, { dk: 1, duration: 0.6, ease: 'back.out(2)' }, TS + 0.3).to(S, { pr: 150, duration: SC - TS - 0.3, ease: 'none' }, TS + 0.3).to(S, { pl: 520, duration: 3.6, ease: 'none' }, TS + 0.3)
       .call(() => { for (let i = 0; i < 9; i++) puff(-90 + i * 110, 708, 1.2, i < 4 ? -1 : 1); spark(-90, 520, 1); spark(790, 520, 1.2); spark(350, 468, 0.9); }, null, TS + 0.32)
       .to(S.w, { rest: 0, dj: 1, duration: 0.45, ease: 'power2.inOut' }, TS + 0.45);
-    /* 4) main DJ: 128 BPM, 1 bar (4 ketukan) -- tiap gerakan jatuh di ketukan:
-         A (ketukan 1-2)  baby scratch: tangan kanan mendorong/menarik jog wheel tiap 1/8 nada, crossfader dibiarkan terbuka
-         B (ketukan 3)    transformer: jog digerakkan cepat tiap 1/16 dan tangan kiri memotong crossfader serempak
-         C (ketukan 4)    lepas: tangan kanan terangkat, jog berputar bebas, tangan kiri pindah ke knob EQ lalu memutarnya */
+    /* 4) DJing: 128 BPM, 1 bar (4 beats) -- every move lands on the beat:
+       A (beats 1-2)  baby scratch: the right hand pushes/pulls the jog wheel every 1/8 note, crossfader left open
+       B (beat 3)     transformer: the jog moves fast every 1/16 while the left hand cuts the crossfader in sync
+       C (beat 4)     release: the right hand lifts, the jog spins freely, the left hand moves to the EQ knob and turns it */
     const BPM = 128, B = 60 / BPM, q = B / 2, s16 = B / 4;
     tl.to(S, { lift: 0, llift: 0, duration: 0.18, ease: 'power2.in' }, SC - 0.18).to(S, { kxo: 58, duration: 0.2, ease: 'power2.out' }, SC - 0.2);
-    for (let k = 0; k < 4; k++) { /* denyut ketukan: kepala/badan ngangguk, lampu LED + VU, dan not */
+    for (let k = 0; k < 4; k++) { /* beat pulse: head/body nod, LEDs + VU, and music notes */
       tl.fromTo(S, { nod: 1 }, { nod: 0, duration: 0.34, ease: 'power3.out', immediateRender: false }, SC + k * B)
         .fromTo(S, { nod2: 1 }, { nod2: 0, duration: 0.3, ease: 'power3.out', immediateRender: false }, SC + k * B + q)
         .to(S, { sway: k % 2 ? 1 : -1, duration: B, ease: 'sine.inOut' }, SC + k * B)
@@ -138,7 +138,7 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
     const F = TC + 0.8;
     const prog = { v: 0 };
     tl.to(prog, { v: 100, duration: F, ease: 'power1.inOut', onUpdate: () => { const c = String(Math.round(prog.v)).padStart(3, '0'); if (c !== lastCnt) cnt.textContent = lastCnt = c; } }, 0);
-    tl.addLabel('exit', F) /* keluar: seluruh adegan memudar, tirai terbelah atas dan bawah, hero menyusul */
+    tl.addLabel('exit', F) /* exit: the whole scene fades, the curtains split up and down, the hero follows */
       .to(svg, { scale: 1.06, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'power2.inOut' }, 'exit')
       .to('.ic, .iskip', { autoAlpha: 0, duration: 0.5 }, 'exit')
       .to('.ip.top', { yPercent: -100, duration: 1.1, ease: 'power3.inOut' }, 'exit+=0.3')
@@ -150,7 +150,7 @@ window.playDjIntro = ({ intro, heroTl, lenis }) => {
     intro.addEventListener('click', doSkip);
     addEventListener('keydown', (e) => ['Escape', ' ', 'Enter'].includes(e.key) && doSkip());
 
-    /* mulai setelah halaman selesai dimuat (parsing + decode gambar bersaing dengan animasi kalau dimulai terlalu cepat), maksimal menunggu 2,5 dtk */
+    /* start after the page has loaded (parsing + image decoding compete with the animation if it starts too early), waiting 2.5 s at most */
     const loaded = new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })));
     Promise.race([loaded.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))), new Promise((r) => setTimeout(r, 2500))]).then(() => tl.play());
 };
