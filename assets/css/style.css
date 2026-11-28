@@ -152,11 +152,7 @@ footer{padding:260px var(--p) 0;overflow:hidden}
 /* opening: strobe slam */
 #intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;cursor:pointer}
 .ip{position:absolute;left:0;right:0;height:50.3%;background:#000}.ip.top{top:0}.ip.bot{bottom:0}
-.iflash{position:absolute;inset:0;opacity:0;background:#fff}
-.ibox{position:relative;z-index:2;mix-blend-mode:difference;will-change:transform}
-.iw{display:flex;font-size:clamp(40px,12.6vw,210px);line-height:1;line-height:round(1em,1px);letter-spacing:-.03em;font-weight:400;white-space:nowrap;color:#fff}
-.il{display:inline-block;opacity:0;will-change:transform,filter}
-.il.b{font-weight:800;font-style:italic}
+#istage{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none;opacity:0} /* maskot DJ; tampil setelah script siap */
 .ic,.iskip{position:absolute;z-index:3;bottom:28px;font:500 12px "Plus Jakarta Sans",sans-serif;letter-spacing:.08em;color:var(--mut)}
 .ic{right:var(--p);font-variant-numeric:tabular-nums}
 .iskip{left:var(--p);background:none;border:0;cursor:pointer;text-transform:uppercase}

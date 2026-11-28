@@ -649,50 +649,16 @@ if (!reduce) {
     .from('.nav, .hero-cta', { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.1)
     .fromTo('.hero .scue', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,visibility,transform' }, 0.4); /* cue: fromTo eksplisit agar tidak bentrok dengan transition CSS-nya */
 
-  /* ===== OPENING: strobe slam ===== */
+  /* ===== OPENING: maskot DJ (animasinya di intro-dj.js) ===== */
   const INTRO_ONCE = true; /* true = hanya sekali per sesi (disarankan saat live). Paksa tampil: tambahkan ?intro di URL */
   const intro = $('#intro');
   let seen = false;
   try { seen = INTRO_ONCE && sessionStorage.getItem('ctk-intro') && !/[?&]intro/.test(location.search); } catch (e) {}
-  if (seen || reduce) { intro.remove(); heroTl.play(); }
+  if (seen || reduce || !window.playDjIntro) { intro.remove(); heroTl.play(); }
   else {
     window.__introRan = true;
     try { sessionStorage.setItem('ctk-intro', '1'); } catch (e) {}
-    const word = $('.iw'), box = $('.ibox'), flash = $('.iflash'), cnt = $('.ic');
-    word.innerHTML = [...'COLLECTEAK'].map((c, i) => `<span class="il${i > 5 ? ' b' : ''}">${c}</span>`).join('');
-    const L = [...word.children];
-    document.documentElement.style.overflow = 'hidden'; lenis && lenis.stop();
-    const tl = gsap.timeline({ paused: true, onComplete: () => { intro.remove(); document.documentElement.style.overflow = ''; lenis && lenis.start(); } });
-    const hit = (t) => tl.set(flash, { opacity: 1 }, t).set(flash, { opacity: 0 }, t + 0.05); /* kilat putih 3 frame, huruf ter-invert */
-
-    L.forEach((l, i) => { /* tiap huruf menghantam layar: scale besar, geser merah, layar goyang */
-      const t = 0.2 + i * 0.07;
-      tl.set(l, { opacity: 1 }, t)
-        .fromTo(l, { scale: 1.6, filter: 'drop-shadow(12px 0 0 #ff2a1a)' }, { scale: 1, filter: 'drop-shadow(0px 0 0 #ff2a1a)', duration: 0.28, ease: 'expo.out', immediateRender: false }, t)
-        .fromTo(box, { x: gsap.utils.random(-16, 16), y: gsap.utils.random(-10, 10) }, { x: 0, y: 0, duration: 0.18, ease: 'power3.out', immediateRender: false }, t)
-        .call(() => (cnt.textContent = String(Math.round(((i + 1) / L.length) * 100)).padStart(3, '0')), null, t);
-      if (i % 2) hit(t);
-    });
-
-    const F = 0.2 + L.length * 0.07 + 0.05; /* strobo final + glitch miring */
-    hit(F); hit(F + 0.1); hit(F + 0.2);
-    tl.set(box, { skewX: 16, scale: 1.04 }, F).set(box, { skewX: -10 }, F + 0.1).set(box, { skewX: 0, scale: 1 }, F + 0.2);
-
-    tl.addLabel('exit', F + 0.35) /* keluar: teks pecah, tirai terbelah atas dan bawah, hero menyusul */
-      .to(box, { scale: 1.1, autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, 'exit')
-      .to('.ic, .iskip', { autoAlpha: 0, duration: 0.2 }, 'exit')
-      .to('.ip.top', { yPercent: -100, duration: 0.75, ease: 'power4.inOut' }, 'exit+=0.1')
-      .to('.ip.bot', { yPercent: 100, duration: 0.75, ease: 'power4.inOut' }, 'exit+=0.1')
-      .call(() => heroTl.play(), null, 'exit+=0.15');
-
-    const doSkip = () => { if (intro.isConnected && tl.time() < tl.labels.exit) { cnt.textContent = '100'; tl.seek('exit'); } };
-    intro.addEventListener('click', doSkip);
-    addEventListener('keydown', (e) => ['Escape', ' ', 'Enter'].includes(e.key) && doSkip());
-
-    Promise.race([
-      document.fonts.load('400 100px "Plus Jakarta Sans", system-ui, sans-serif').then(() => document.fonts.load('italic 800 100px "Plus Jakarta Sans", system-ui, sans-serif')).catch(() => {}),
-      new Promise((r) => setTimeout(r, 900)),
-    ]).then(() => tl.play());
+    window.playDjIntro({ intro, heroTl, lenis });
   }
   gsap.to('.hero-bg', { yPercent: 12, ease: 'none', force3D: true, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }); /* parallax */
   /* kedalaman: wordmark dan teks hero naik lebih cepat dari foto latar (yPercent terpisah dari animasi masuk yang memakai y) */
