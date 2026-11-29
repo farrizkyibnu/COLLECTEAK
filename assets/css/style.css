@@ -1009,5 +1009,7 @@ html{scrollbar-gutter:stable}
   .tal .tcard>img{will-change:filter;-webkit-backface-visibility:hidden;backface-visibility:hidden}
   .tal .tw.on .tcard>img,.tal .tw.tap .tcard>img{filter:grayscale(0) contrast(1)}
 }
-/* hero entrance layer (created by app.js, removed when the entrance ends) */
-.hero-veil{position:absolute;inset:0;z-index:3;pointer-events:none;background:#02040a;opacity:0}
+/* hero entrance dark layer: visible from the first paint, faded and removed by app.js. If app.js never runs, CSS fades it out after 6s */
+.hero-veil{position:absolute;inset:0;z-index:3;pointer-events:none;background:#02040a;opacity:.94;animation:heroVeilOut 1s ease 6s forwards}
+@keyframes heroVeilOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.hero-veil{display:none}}

@@ -5,7 +5,7 @@ try{var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.get
 /* fine grey grain for the grey band: 256px shown at 128px (2x denser), alpha = average of 3 randoms for a bell distribution (no extreme dots) */
 try{var dc=document.createElement('canvas');dc.width=dc.height=256;var dx=dc.getContext('2d'),di=dx.createImageData(256,256);for(var dk=0;dk<di.data.length;dk+=4){di.data[dk]=di.data[dk+1]=di.data[dk+2]=120;di.data[dk+3]=(Math.random()+Math.random()+Math.random())/3*150}dx.putImageData(di,0,0);document.documentElement.style.setProperty('--grain-d','url('+dc.toDataURL()+')')}catch(e){}
 /* if a CDN library fails to load (offline / blocked), never leave a black screen: show the page as is */
-window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger)){document.documentElement.classList.remove('js');}});
+window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger)){document.documentElement.classList.remove('js');var v=document.querySelector('.hero-veil');if(v)v.remove();}});
 })();
 /* ===== CTA booking ===== */
 /* brand CTA: open the booking form with "Brand event" preselected (scrolling is still handled by the main anchor handler) */
@@ -638,7 +638,9 @@ if (!reduce) {
   /* hero entrance "lights up": the photo starts dark and brightens while the camera pulls back,
      then the wordmark, text and menu come in. Only transform and opacity are animated; no flashes and scrolling is never locked. */
   const heroBg = $('.hero-bg');
-  const veil = document.createElement('i'); veil.className = 'hero-veil'; veil.setAttribute('aria-hidden', 'true'); heroBg.appendChild(veil);
+  const veil = $('.hero-veil'); /* in the HTML, so the photo is dark from the first paint and never blinks */
+  /* very slow load: if the CSS failsafe already revealed the photo, do not darken it again */
+  if (parseFloat(getComputedStyle(veil).opacity) < 0.9) veil.remove(); else veil.style.animation = 'none';
   const heroTl = gsap.timeline({ paused: true, onComplete: () => veil.remove() })
     .from(heroBg, { scale: 1.2, duration: 2.8, ease: 'power3.out' }, 0)
     .fromTo(veil, { opacity: 0.94 }, { opacity: 0, duration: 2.1, ease: 'power2.inOut' }, 0.1)
