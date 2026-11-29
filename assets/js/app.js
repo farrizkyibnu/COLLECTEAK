@@ -823,19 +823,25 @@ document.querySelectorAll('.tsc, .tpk-btn, .soc a[href="#"], a[data-presskit][hr
 }
 
 /* ===== LATEST VIDEOS: click a thumbnail to play in place (youtube-nocookie); if the iframe is blocked, open YouTube in a new tab ===== */
+/* custom cursor vs iframe: pointer events inside a cross-origin iframe never reach this page, so the "Play" bubble used to freeze at its last position.
+   While a video plays: the bubble is hidden when the pointer enters the iframe (it comes back on the next pointermove outside), and the playing card loses data-cur so no bubble shows over its title. */
+const hideCur = () => { const c = document.querySelector('.cur'); if (c) c.classList.remove('on', 'big'); };
+const stopVideos = () => document.querySelectorAll('.vthumb iframe').forEach((x) => { const v = x.closest('.vid'); x.parentElement.classList.remove('on'); x.remove(); if (v) v.dataset.cur = 'Play'; });
 document.querySelectorAll('.vid').forEach((a) => a.addEventListener('click', (e) => {
   if (location.protocol === 'file:') return; /* opened from a local file: YouTube rejects embeds without a referrer (error 153), so let the link open YouTube in a new tab */
   e.preventDefault();
-  document.querySelectorAll('.vthumb iframe').forEach((x) => { x.parentElement.classList.remove('on'); x.remove(); }); /* only one active video at a time */
+  stopVideos(); /* only one active video at a time */
   const t = a.querySelector('.vthumb'), f = document.createElement('iframe');
   f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.id}?autoplay=1&rel=0&playsinline=1`;
   f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true; f.title = a.getAttribute('aria-label');
   f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3';
   t.append(f); t.classList.add('on');
+  a.removeAttribute('data-cur'); hideCur(); /* pointer is already over the new iframe */
+  f.addEventListener('mouseenter', hideCur); f.addEventListener('pointerenter', hideCur);
 }));
 document.addEventListener('securitypolicyviolation', (e) => {
   const f = /frame|child/.test(e.violatedDirective) && document.querySelector('.vthumb iframe');
-  if (f) { const id = f.closest('.vid').dataset.id; f.parentElement.classList.remove('on'); f.remove(); window.open('https://youtu.be/' + id, '_blank', 'noopener'); }
+  if (f) { const v = f.closest('.vid'), id = v.dataset.id; f.parentElement.classList.remove('on'); f.remove(); v.dataset.cur = 'Play'; window.open('https://youtu.be/' + id, '_blank', 'noopener'); }
 });
 
 /* ===== ABOUT count-up, event status, booking form, mobile Book button, cursor ===== */
