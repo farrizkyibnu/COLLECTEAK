@@ -5,7 +5,7 @@ try{var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.get
 /* fine grey grain for the grey band: 256px shown at 128px (2x denser), alpha = average of 3 randoms for a bell distribution (no extreme dots) */
 try{var dc=document.createElement('canvas');dc.width=dc.height=256;var dx=dc.getContext('2d'),di=dx.createImageData(256,256);for(var dk=0;dk<di.data.length;dk+=4){di.data[dk]=di.data[dk+1]=di.data[dk+2]=120;di.data[dk+3]=(Math.random()+Math.random()+Math.random())/3*150}dx.putImageData(di,0,0);document.documentElement.style.setProperty('--grain-d','url('+dc.toDataURL()+')')}catch(e){}
 /* if a CDN library fails to load (offline / blocked), never leave a black screen: show the page as is */
-window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger)){document.documentElement.classList.remove('js');var v=document.querySelector('.hero-veil');if(v)v.remove();}});
+window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger)){document.documentElement.classList.remove('js','intro-pending');var v=document.querySelector('.hero-veil');if(v)v.remove();}});
 })();
 /* ===== CTA booking ===== */
 /* brand CTA: open the booking form with "Brand event" preselected (scrolling is still handled by the main anchor handler) */
@@ -75,8 +75,8 @@ function close(){
 b.addEventListener('click',function(){if(busy)return;b.getAttribute('aria-expanded')==='true'?close():open();setTimeout(function(){busy=false},1500)});
 })();
 /* failsafe: CSS hides content while html.js is set. If the main script fails (GSAP not loaded, error in an old WebView), remove the class so the page is not blank */
-setTimeout(function(){document.documentElement.classList.remove('js')},6000);
-window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigger)document.documentElement.classList.remove('js')});
+setTimeout(function(){document.documentElement.classList.remove('js','intro-pending')},6000);
+window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigger)document.documentElement.classList.remove('js','intro-pending')});
 /* ===== Listen (Kolektikan Vol. 1) ===== */
 /* ===== LISTEN: multi-track player. <audio> from assets/audio + waveform seek + sound pulse from audio data (tracks-data.js) ===== */
 (function(){
@@ -631,6 +631,7 @@ if (!reduce) {
 }
 
 /* ===== INTRO + SCROLL ANIMASI ===== */
+if (reduce) document.documentElement.classList.remove('intro-pending');
 if (!reduce) {
   /* initial state of scroll animations, then release anti-flash (in the same task, with no paint in between) */
   gsap.set('.rv', { autoAlpha: 0, y: 36 }); gsap.set('.stg', { autoAlpha: 0, y: 48 });
@@ -660,7 +661,7 @@ if (!reduce) {
   let seenIntro = false, heroOn = false;
   try { seenIntro = INTRO_ONCE && sessionStorage.getItem('ctk-intro') && !/[?&]intro/.test(location.search); } catch (e) {}
   const startHero = (fast) => { if (heroOn) return; heroOn = true; if (fast) heroTl.timeScale(1.5); heroTl.play(); }; /* sekali saja: play() di timeline yang sudah selesai akan mengulang dari awal */
-  if (seenIntro) heroReady.then(() => startHero(false));
+  if (seenIntro) { document.documentElement.classList.remove('intro-pending'); heroReady.then(() => startHero(false)); }
   else {
     try { sessionStorage.setItem('ctk-intro', '1'); } catch (e) {}
     const intro = document.createElement('div');
@@ -668,6 +669,7 @@ if (!reduce) {
     const row = (cls) => `<p class="iw${cls}"${cls ? ' aria-hidden="true"' : ''}>` + [...'COLLECTEAK'].map((c, i) => `<span class="il${i > 5 ? ' b' : ''}">${c}</span>`).join('') + '</p>';
     intro.innerHTML = '<i class="ip top"></i><i class="ip bot"></i><i class="iflash"></i><div class="ibox">' + row(' rd') + row('') + '</div>';
     document.body.prepend(intro);
+    document.documentElement.classList.remove('intro-pending'); /* #intro (z 100, panel hitam) sudah menutup layar, cover <head> boleh lepas */
     const box = intro.querySelector('.ibox'), flash = intro.querySelector('.iflash');
     const R = [...intro.querySelectorAll('.iw.rd .il')], L = [...intro.querySelectorAll('.iw:not(.rd) .il')];
     const root = document.documentElement;

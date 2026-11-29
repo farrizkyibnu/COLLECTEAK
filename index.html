@@ -76,6 +76,9 @@ Collecteak, single page site
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,800&family=Doto:wght@300&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/anti-flash.js"></script>
+<script>/* intro cover: kalau intro bakal main, tutup layar sejak paint pertama supaya hero tidak sempat kelihatan sebelum app.js jalan. Logikanya sama dengan seenIntro di app.js. */
+(function(){var d=document.documentElement,seen=false;try{seen=!!sessionStorage.getItem('ctk-intro')&&!/[?&]intro/.test(location.search)}catch(e){}
+if(!seen&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('intro-pending')})();</script>
 </head>
 <body>
 <header class="nav">
@@ -314,9 +317,9 @@ Collecteak, single page site
   <h2 class="rv">Latest Videos</h2>
   <p class="sub rv">Sets worth replaying.</p>
   <div class="vids">
-    <a class="vid stg" data-cur="Play" href="https://youtu.be/DLXv9aKKjM8" data-id="DLXv9aKKjM8" target="_blank" rel="noopener" aria-label="Play video: RAYONNER | Live DJ Set at Berkawan Hub">
-      <span class="vthumb ph"><img src="https://i.ytimg.com/vi/DLXv9aKKjM8/maxresdefault.jpg" alt="" loading="lazy" decoding="async"><i class="play"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 2.6v12.8a.6.6 0 0 0 .9.5l10.2-6.4a.6.6 0 0 0 0-1L5.9 2.1a.6.6 0 0 0-.9.5z"/></svg></i></span>
-      <span class="vmeta"><b>RAYONNER | Live DJ Set at Berkawan Hub</b><small>Collecteak · 12 Apr 2026</small></span>
+    <a class="vid stg" data-cur="Play" href="https://youtu.be/wqMhoo9d-bs" data-id="wqMhoo9d-bs" target="_blank" rel="noopener" aria-label="Play video: Z4CK | Live DJ Set at Berkawan Hub">
+      <span class="vthumb ph"><img src="https://i.ytimg.com/vi/wqMhoo9d-bs/maxresdefault.jpg" alt="" loading="lazy" decoding="async"><i class="play"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 2.6v12.8a.6.6 0 0 0 .9.5l10.2-6.4a.6.6 0 0 0 0-1L5.9 2.1a.6.6 0 0 0-.9.5z"/></svg></i></span>
+      <span class="vmeta"><b>Z4CK | Live DJ Set at Berkawan Hub</b><small>Collecteak · 9 Apr 2026</small></span>
     </a>
     <a class="vid stg" data-cur="Play" href="https://youtu.be/YzDcLJdaTBw" data-id="YzDcLJdaTBw" target="_blank" rel="noopener" aria-label="Play video: JENNIE | Live DJ Set at Berkawan Hub">
       <span class="vthumb ph"><img src="https://i.ytimg.com/vi/YzDcLJdaTBw/maxresdefault.jpg" alt="" loading="lazy" decoding="async"><i class="play"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M5 2.6v12.8a.6.6 0 0 0 .9.5l10.2-6.4a.6.6 0 0 0 0-1L5.9 2.1a.6.6 0 0 0-.9.5z"/></svg></i></span>
