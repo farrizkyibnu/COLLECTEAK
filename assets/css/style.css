@@ -1013,3 +1013,17 @@ html{scrollbar-gutter:stable}
 .hero-veil{position:absolute;inset:0;z-index:3;pointer-events:none;background:#02040a;opacity:.94;animation:heroVeilOut 1s ease 6s forwards}
 @keyframes heroVeilOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.hero-veil{display:none}}
+
+/* opening: strobe slam. Markup dibuat dari app.js, tanpa skip dan tanpa counter.
+   Ringan: animasi hanya transform + opacity, tanpa filter drop-shadow dan tanpa mix-blend-mode. */
+html.intro-lock{overflow:hidden;scrollbar-gutter:stable} /* gutter tetap: halaman tidak geser lebar saat scroll dibuka lagi */
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;pointer-events:none}
+#intro .ip{position:absolute;left:0;right:0;height:50.3%;background:#000}
+#intro .ip.top{top:0}#intro .ip.bot{bottom:0}
+#intro .iflash{position:absolute;inset:0;opacity:0;background:#fff}
+#intro .ibox{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+#intro .iw{grid-area:1/1;display:flex;font-size:clamp(40px,12.6vw,210px);line-height:1;line-height:round(1em,1px);letter-spacing:-.03em;font-weight:400;white-space:nowrap}
+#intro .iw.rd{color:#ff2a1a} /* salinan merah di belakang: geser RGB tanpa filter */
+#intro .il{display:inline-block;opacity:0}
+#intro .il.b{font-weight:800;font-style:italic}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}

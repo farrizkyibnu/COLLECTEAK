@@ -650,7 +650,58 @@ if (!reduce) {
     .fromTo('.hero .scue', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,visibility,transform' }, 1.6); /* cue: explicit fromTo so it does not clash with its CSS transition */
   /* start once the hero photo is decoded so the reveal never plays over an empty frame (waits 1.2 s at most) */
   const heroImg = heroBg.querySelector('img');
-  Promise.race([heroImg && heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]).then(() => heroTl.play());
+  const heroReady = Promise.race([heroImg && heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]);
+
+  /* ===== OPENING: strobe slam (sebelum hero). Dibuat dari JS, tanpa skip dan tanpa counter angka. =====
+     INTRO_ONCE = true: tampil sekali per sesi tab. Paksa tampil lagi: tambahkan ?intro di URL.
+     Ringan: hanya transform + opacity (compositor). Efek merah = salinan teks di belakang (bukan filter),
+     kilat putih = warna teks dibalik 3 frame (bukan mix-blend-mode). */
+  const INTRO_ONCE = true;
+  let seenIntro = false, heroOn = false;
+  try { seenIntro = INTRO_ONCE && sessionStorage.getItem('ctk-intro') && !/[?&]intro/.test(location.search); } catch (e) {}
+  const startHero = (fast) => { if (heroOn) return; heroOn = true; if (fast) heroTl.timeScale(1.5); heroTl.play(); }; /* sekali saja: play() di timeline yang sudah selesai akan mengulang dari awal */
+  if (seenIntro) heroReady.then(() => startHero(false));
+  else {
+    try { sessionStorage.setItem('ctk-intro', '1'); } catch (e) {}
+    const intro = document.createElement('div');
+    intro.id = 'intro'; intro.setAttribute('aria-hidden', 'true');
+    const row = (cls) => `<p class="iw${cls}"${cls ? ' aria-hidden="true"' : ''}>` + [...'COLLECTEAK'].map((c, i) => `<span class="il${i > 5 ? ' b' : ''}">${c}</span>`).join('') + '</p>';
+    intro.innerHTML = '<i class="ip top"></i><i class="ip bot"></i><i class="iflash"></i><div class="ibox">' + row(' rd') + row('') + '</div>';
+    document.body.prepend(intro);
+    const box = intro.querySelector('.ibox'), flash = intro.querySelector('.iflash');
+    const R = [...intro.querySelectorAll('.iw.rd .il')], L = [...intro.querySelectorAll('.iw:not(.rd) .il')];
+    const root = document.documentElement;
+    let gone = false, safe = 0, tlI = null;
+    const done = () => { if (gone) return; gone = true; clearTimeout(safe); intro.remove(); root.classList.remove('intro-lock'); lenis && lenis.start(); };
+    root.classList.add('intro-lock'); lenis && lenis.stop();
+    safe = setTimeout(() => { if (gone) return; tlI && tlI.kill(); done(); startHero(false); }, 6000); /* jaring pengaman: intro tidak pernah menahan halaman */
+    tlI = gsap.timeline({ paused: true, onComplete: done });
+    const hit = (t) => tlI.set(flash, { opacity: 1 }, t).set(box, { color: '#000' }, t).set(flash, { opacity: 0 }, t + 0.05).set(box, { color: '#fff' }, t + 0.05); /* kilat putih 3 frame, huruf ter-invert */
+
+    L.forEach((l, i) => { /* tiap huruf menghantam layar: scale besar, geser merah, layar goyang */
+      const t = 0.2 + i * 0.07, pair = [l, R[i]];
+      tlI.set(pair, { opacity: 1 }, t)
+        .fromTo(pair, { scale: 1.6 }, { scale: 1, duration: 0.28, ease: 'expo.out', immediateRender: false }, t)
+        .fromTo(R[i], { x: 12 }, { x: 0, duration: 0.28, ease: 'expo.out', immediateRender: false }, t)
+        .fromTo(box, { x: gsap.utils.random(-16, 16), y: gsap.utils.random(-10, 10) }, { x: 0, y: 0, duration: 0.18, ease: 'power3.out', immediateRender: false }, t);
+      if (i % 2) hit(t);
+    });
+
+    const F = 0.2 + L.length * 0.07 + 0.05; /* strobo final + glitch miring */
+    hit(F); hit(F + 0.1); hit(F + 0.2);
+    tlI.set(box, { skewX: 16, scale: 1.04 }, F).set(box, { skewX: -10 }, F + 0.1).set(box, { skewX: 0, scale: 1 }, F + 0.2);
+
+    tlI.addLabel('exit', F + 0.35) /* keluar: teks pecah, tirai terbelah atas dan bawah; hero nyala bareng tirai (lebih cepat) supaya tidak ada jeda gelap */
+      .to(box, { scale: 1.1, autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, 'exit')
+      .to('#intro .ip.top', { yPercent: -100, duration: 0.75, ease: 'power4.inOut' }, 'exit+=0.1')
+      .to('#intro .ip.bot', { yPercent: 100, duration: 0.75, ease: 'power4.inOut' }, 'exit+=0.1')
+      .call(() => startHero(true), null, 'exit');
+
+    Promise.race([
+      document.fonts.load('400 100px "Plus Jakarta Sans", system-ui, sans-serif').then(() => document.fonts.load('italic 800 100px "Plus Jakarta Sans", system-ui, sans-serif')).catch(() => {}),
+      new Promise((r) => setTimeout(r, 900)),
+    ]).then(() => heroReady).then(() => { if (!gone) tlI.play(); });
+  }
   gsap.to('.hero-bg', { yPercent: 12, ease: 'none', force3D: true, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }); /* parallax */
   /* depth: the wordmark and hero text move up faster than the background photo (yPercent is separate from the entrance animation, which uses y) */
   const HERO_ST = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
