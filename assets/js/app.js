@@ -1,5 +1,3 @@
-/* ===== Intro fallback ===== */
-(function(){setTimeout(function(){var i=document.getElementById('intro');if(i&&!window.__introRan)i.style.display='none'},6000);})();
 /* ===== Grain + fallback when a library fails to load ===== */
 (function(){
 /* small grain tile generated once on a canvas (lighter than a full-screen SVG filter on iOS) */
@@ -7,7 +5,7 @@ try{var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.get
 /* fine grey grain for the grey band: 256px shown at 128px (2x denser), alpha = average of 3 randoms for a bell distribution (no extreme dots) */
 try{var dc=document.createElement('canvas');dc.width=dc.height=256;var dx=dc.getContext('2d'),di=dx.createImageData(256,256);for(var dk=0;dk<di.data.length;dk+=4){di.data[dk]=di.data[dk+1]=di.data[dk+2]=120;di.data[dk+3]=(Math.random()+Math.random()+Math.random())/3*150}dx.putImageData(di,0,0);document.documentElement.style.setProperty('--grain-d','url('+dc.toDataURL()+')')}catch(e){}
 /* if a CDN library fails to load (offline / blocked), never leave a black screen: show the page as is */
-window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger)){document.documentElement.classList.remove('js');var i=document.getElementById('intro');if(i)i.style.display='none'}});
+window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger)){document.documentElement.classList.remove('js');}});
 })();
 /* ===== CTA booking ===== */
 /* brand CTA: open the booking form with "Brand event" preselected (scrolling is still handled by the main anchor handler) */
@@ -637,24 +635,20 @@ if (!reduce) {
   /* initial state of scroll animations, then release anti-flash (in the same task, with no paint in between) */
   gsap.set('.rv', { autoAlpha: 0, y: 36 }); gsap.set('.stg', { autoAlpha: 0, y: 48 });
   document.documentElement.classList.remove('js');
-  /* hero intro: plays after the opening finishes */
-  const heroTl = gsap.timeline({ paused: true })
-    .from('.hero-bg', { scale: 1.15, duration: 1.2, ease: 'power3.out' }, 0)
-    .call(() => window.__wmIntro && window.__wmIntro(), null, 0.05) /* the wordmark starts right away, without waiting for the other hero animations */
-    .from('.nav, .hero-cta', { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.1)
-    .fromTo('.hero .scue', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,visibility,transform' }, 0.4); /* cue: explicit fromTo so it does not clash with its CSS transition */
-
-  /* ===== OPENING: mascot DJ (animation lives in intro-dj.js) ===== */
-  const INTRO_ONCE = true; /* true = once per session only (recommended when live). To force it, add ?intro to the URL */
-  const intro = $('#intro');
-  let seen = false;
-  try { seen = INTRO_ONCE && sessionStorage.getItem('ctk-intro') && !/[?&]intro/.test(location.search); } catch (e) {}
-  if (seen || reduce || !window.playDjIntro) { intro.remove(); heroTl.play(); }
-  else {
-    window.__introRan = true;
-    try { sessionStorage.setItem('ctk-intro', '1'); } catch (e) {}
-    window.playDjIntro({ intro, heroTl, lenis });
-  }
+  /* hero entrance "lights up": the photo starts dark and brightens while the camera pulls back,
+     then the wordmark, text and menu come in. Only transform and opacity are animated; no flashes and scrolling is never locked. */
+  const heroBg = $('.hero-bg');
+  const veil = document.createElement('i'); veil.className = 'hero-veil'; veil.setAttribute('aria-hidden', 'true'); heroBg.appendChild(veil);
+  const heroTl = gsap.timeline({ paused: true, onComplete: () => veil.remove() })
+    .from(heroBg, { scale: 1.2, duration: 2.8, ease: 'power3.out' }, 0)
+    .fromTo(veil, { opacity: 0.94 }, { opacity: 0, duration: 2.1, ease: 'power2.inOut' }, 0.1)
+    .call(() => window.__wmIntro && window.__wmIntro(), null, 0.55)
+    .from('.hero-cta', { autoAlpha: 0, y: 28, duration: 1.1, ease: 'power3.out' }, 1.15)
+    .from('.nav', { autoAlpha: 0, y: -20, duration: 0.9, ease: 'power3.out' }, 1.35)
+    .fromTo('.hero .scue', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'opacity,visibility,transform' }, 1.6); /* cue: explicit fromTo so it does not clash with its CSS transition */
+  /* start once the hero photo is decoded so the reveal never plays over an empty frame (waits 1.2 s at most) */
+  const heroImg = heroBg.querySelector('img');
+  Promise.race([heroImg && heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]).then(() => heroTl.play());
   gsap.to('.hero-bg', { yPercent: 12, ease: 'none', force3D: true, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }); /* parallax */
   /* depth: the wordmark and hero text move up faster than the background photo (yPercent is separate from the entrance animation, which uses y) */
   const HERO_ST = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
