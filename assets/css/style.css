@@ -1028,8 +1028,8 @@ html.intro-lock{overflow:hidden;scrollbar-gutter:stable} /* gutter tetap: halama
 #intro .il.b{font-weight:800;font-style:italic}
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 
-/* intro cover: dipasang dari <head> sebelum paint pertama, dilepas app.js tepat saat #intro dibuat (panel #intro hitam penuh, jadi tidak ada celah).
-   Jaring pengaman: kalau app.js tidak pernah jalan, cover hilang sendiri setelah 6.5s. */
-html.intro-pending::after{content:"";position:fixed;inset:0;z-index:99;background:#000;pointer-events:none;animation:introCoverOut .01s linear 6.5s forwards}
+/* intro cover: aktif secara default dari paint pertama (tanpa bergantung JS). Dimatikan lewat html.intro-off oleh script <head> (intro tidak main) atau app.js
+   (tepat saat #intro dibuat; panel #intro hitam penuh, jadi tidak ada celah). Jaring pengaman: hilang sendiri di 6.5s kalau app.js tidak pernah jalan. */
+html:not(.intro-off)::after{content:"";position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none;animation:introCoverOut .01s linear 6.5s forwards}
 @keyframes introCoverOut{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){html.intro-pending::after{display:none}}
+@media(prefers-reduced-motion:reduce){html:not(.intro-off)::after{display:none}}

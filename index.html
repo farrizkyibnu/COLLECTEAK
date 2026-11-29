@@ -76,9 +76,10 @@ Collecteak, single page site
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,800&family=Doto:wght@300&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/anti-flash.js"></script>
-<script>/* intro cover: kalau intro bakal main, tutup layar sejak paint pertama supaya hero tidak sempat kelihatan sebelum app.js jalan. Logikanya sama dengan seenIntro di app.js. */
-(function(){var d=document.documentElement,seen=false;try{seen=!!sessionStorage.getItem('ctk-intro')&&!/[?&]intro/.test(location.search)}catch(e){}
-if(!seen&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('intro-pending')})();</script>
+<script>/* intro cover: CSS menutup layar dari paint pertama (html:not(.intro-off)::after). Script ini hanya MEMATIKAN cover kalau intro tidak akan main.
+   INTRO_ONCE harus sama dengan nilainya di app.js. false = intro main di setiap load; true = sekali per sesi tab (?intro memaksa tampil). */
+(function(){var ONCE=false,d=document.documentElement,seen=false;try{seen=ONCE&&!!sessionStorage.getItem('ctk-intro')&&!/[?&]intro/.test(location.search)}catch(e){}
+if(seen||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('intro-off')})();</script>
 </head>
 <body>
 <header class="nav">
