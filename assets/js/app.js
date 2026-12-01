@@ -798,7 +798,7 @@ document.querySelectorAll('.tsc, .tpk-btn, .soc a[href="#"], a[data-presskit][hr
   const pop = $('#soon'), pt = $('#soonT'), pp = $('#soonP'), px = pop.querySelector('.soon-x');
   let from = null;
   const setSoon = (on, who) => {
-    if (on) { pt.textContent = 'Coming soon'; pp.textContent = (who ? who + '\u2019s press kit' : 'The press kit') + ' is on its way. Stay tuned.'; }
+    if (on) { pt.textContent = 'Coming soon'; pp.textContent = (who ? who + '\u2019s SoundCloud' : 'SoundCloud') + ' is on its way. Stay tuned.'; }
     pop.classList.toggle('on', on); pop.inert = !on; pop.setAttribute('aria-hidden', !on);
     if (lenis && !open) on ? lenis.stop() : lenis.start();
     if (on) { from = document.activeElement; px.focus({ preventScroll: true }); } else if (from) { from.focus({ preventScroll: true }); from = null; }
