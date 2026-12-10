@@ -1033,3 +1033,23 @@ html.intro-lock{overflow:hidden;scrollbar-gutter:stable} /* gutter tetap: halama
 html:not(.intro-off)::after{content:"";position:fixed;inset:0;z-index:9999;background:#000;pointer-events:none;animation:introCoverOut .01s linear 6.5s forwards}
 @keyframes introCoverOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){html:not(.intro-off)::after{display:none}}
+
+/* FAQ: di tengah, maks 1040px, baris seperti tracklist */
+.faq-sec{padding:var(--sec) var(--p) 0}
+.faq{max-width:1040px;margin:var(--hg) auto 0}
+.faq-i{border-bottom:1px solid var(--line)}
+.faq-i summary{display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:center;column-gap:16px;padding:clamp(22px,2.6vw,36px) 0;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.faq-i summary::-webkit-details-marker{display:none}
+.faq-i summary:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.faq-q{font-size:clamp(17px,1.8vw,24px);font-weight:300;line-height:1.35;letter-spacing:-.01em;color:var(--t2);text-wrap:balance;transition:color .35s,transform .45s cubic-bezier(.2,.7,.2,1)}
+.faq-i summary i{justify-self:end;width:16px;height:16px;position:relative;color:#fff}
+.faq-i summary i::before,.faq-i summary i::after{content:"";position:absolute;left:0;top:7.25px;width:16px;height:1.5px;background:currentColor;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.faq-i summary i::after{transform:rotate(90deg)}
+.faq-i.is-open summary i::before{transform:rotate(180deg)}
+.faq-i.is-open summary i::after{transform:rotate(180deg)}
+.faq-i.is-open .faq-q{color:var(--t1)}
+.faq-a{overflow:hidden}
+.faq-a p{margin:0;padding:0 40px clamp(24px,2.8vw,40px) 0;max-width:calc(62ch + 40px);font-size:clamp(14px,1.1vw,16px);line-height:1.7;color:var(--t2)}
+@media(hover:hover){.faq-i summary:hover .faq-q{color:var(--t1);transform:translateX(8px)}}
+@media(max-width:767px){.faq-i summary{column-gap:10px}.faq-a p{padding-right:0}}
+.faq-a a{color:var(--t1);text-decoration:underline;text-underline-offset:3px}

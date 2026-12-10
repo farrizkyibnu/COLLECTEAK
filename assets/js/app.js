@@ -1073,3 +1073,24 @@ document.addEventListener('error', (e) => {
   if (t.dataset.f) t.style.display = 'none';
   else { t.dataset.f = 1; t.src = t.src.replace('maxresdefault', 'hqdefault'); }
 }, true);
+
+/* FAQ: buka/tutup halus (tinggi + fade). Tanpa GSAP atau dengan reduced motion: langsung buka/tutup */
+document.querySelectorAll('.faq-i').forEach((d) => {
+  const head = d.querySelector('summary'), body = d.querySelector('.faq-a'), text = body.firstElementChild;
+  const refresh = () => window.ScrollTrigger && ScrollTrigger.refresh();
+  head.addEventListener('click', (e) => {
+    e.preventDefault();
+    const open = !d.classList.contains('is-open');
+    d.classList.toggle('is-open', open);
+    if (!window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = open; refresh(); return; }
+    gsap.killTweensOf([body, text]);
+    if (open) {
+      if (!d.open) { d.open = true; gsap.set(body, { height: 0 }); gsap.set(text, { autoAlpha: 0, y: 16 }); }
+      gsap.to(body, { height: 'auto', duration: 0.65, ease: 'power3.inOut', onComplete: () => { gsap.set(body, { clearProps: 'height' }); refresh(); } });
+      gsap.to(text, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.15, ease: 'power3.out' });
+    } else {
+      gsap.to(text, { autoAlpha: 0, y: 8, duration: 0.25, ease: 'power1.in' });
+      gsap.to(body, { height: 0, duration: 0.55, ease: 'power3.inOut', onComplete: () => { d.open = false; gsap.set([body, text], { clearProps: 'all' }); refresh(); } });
+    }
+  });
+});
