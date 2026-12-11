@@ -560,18 +560,7 @@ a,button,[role=button],label,select,summary{touch-action:manipulation;-webkit-ta
 
 /* View more / View less: centered below the wall, label and arrow flip */
 .vm{display:flex;justify-content:center;margin-top:40px}
-.vm-btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;height:55px;padding:0 24px;border:1px solid #fff;border-radius:99px;background:transparent;color:#fff;font:500 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;perspective:600px;transition:color .4s}
-.vm-btn::before{content:"";position:absolute;z-index:-1;left:-10%;width:120%;bottom:0;height:100%;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.7,.2,1),border-radius .4s cubic-bezier(.2,.7,.2,1)}
-.vm-label{display:inline-grid;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.vm-f{grid-area:1/1;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.vm-b{transform:rotateX(180deg)}
-.vm-chev{transform:perspective(120px) rotateX(0deg);transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.vm-btn[aria-expanded="true"] .vm-label{transform:rotateX(180deg)}
-.vm-btn[aria-expanded="true"] .vm-chev{transform:perspective(120px) rotateX(180deg)}
 /* white fill and text color change only on hover devices (desktop); on mobile and touch the button keeps its color */
-.vm-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-@media(hover:hover) and (pointer:fine){.vm-btn:hover,.vm-btn:active{color:#0a0a0a}.vm-btn:hover::before,.vm-btn:active::before{transform:none;border-radius:0}}
-@media(prefers-reduced-motion:reduce){.vm-label,.vm-chev{transition:none}}
 
 /* ===== ABOUT (replaces the venue carousel) ===== */
 @media(max-width:767px){
@@ -772,8 +761,8 @@ footer{padding-top:calc(var(--sec)*.25)}
 }
 /* mobile: button +4px (55 to 59) and section buttons as wide as the grid */
 @media(max-width:767px){
-  .btn,.vm-btn,.tpk,.tpk-btn,.book-sec .bk-cta .btn{height:59px}
-  .vmore .btn,.vm-btn{width:100%;min-width:0;justify-content:center}
+  .btn,.tpk,.tpk-btn,.book-sec .bk-cta .btn{height:59px}
+  .vmore .btn{width:100%;min-width:0;justify-content:center}
   .vmore,.vm{display:flex}
 }
 /* ===== VISUAL FOCUS LEVELS (hierarchy) =====

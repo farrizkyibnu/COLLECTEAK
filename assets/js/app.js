@@ -208,31 +208,35 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
     if(window.gsap&&d&&!reduce){spin=gsap.to(d,{rotation:360,duration:1.8,ease:'none',repeat:-1}).timeScale(0);root.classList.add('gs')}
   })();
 
-  /* See more / See less: the top 3 are shown, the button reveals the rest */
-  function lv(){try{return typeof lenis!=='undefined'&&lenis}catch(e){return false}}
-  function setY(y){var l=lv();if(l)l.scrollTo(y,{immediate:true,force:true});else window.scrollTo(0,y)}
-  function refresh(){if(window.ScrollTrigger)ScrollTrigger.refresh()}
-  function clr(){xs.forEach(function(e){e.style.opacity='';e.style.visibility='';e.style.transform=''})}
+  /* See more / See less: the top 3 are shown, the button reveals the rest. Same motion as the Venues toggle. */
+  function refresh(){if(window.ScrollTrigger)ScrollTrigger.refresh(true)}
+  function label(t){ /* letters split so the hover effect matches the other buttons */
+    more.querySelector('.bt').replaceChildren.apply(more.querySelector('.bt'),[].map.call(t,function(ch,i){var s=document.createElement('span');s.className='c';s.style.setProperty('--i',i);s.dataset.c=ch;s.textContent=ch;return s}));
+  }
   function setOpen(o){
     if(o===isOpen||busy)return;
     busy=true;isOpen=o;
     more.setAttribute('aria-expanded',o?'true':'false');
     more.setAttribute('aria-label',o?'View fewer tracks':'View more tracks');
-    var g=window.gsap;
+    label(o?'View less':'View more');
+    var g=window.gsap,list=$('klList'),h0=list.getBoundingClientRect().height,h1;
+    function done(){
+      if(!o)root.classList.remove('open');
+      if(g)g.set([list].concat(xs),{clearProps:'height,overflow,opacity,visibility,transform'});
+      busy=false;refresh();
+    }
+    if(o){root.classList.add('open');keepToggleInView(more,xs[0])}
+    if(reduce||!g){done();return}
     if(o){
-      root.classList.add('open');keepToggleInView(more,xs[0]);
-      if(reduce||!g){busy=false;refresh();return}
-      g.fromTo(xs,{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.4,stagger:{amount:.16},ease:'power2.out',clearProps:'opacity,visibility,transform',onComplete:function(){busy=false;refresh()}});
+      h1=list.getBoundingClientRect().height;
+      g.set(xs,{autoAlpha:0,y:18});g.set(list,{height:h0,overflow:'hidden'});
+      g.to(list,{height:h1,duration:.7,ease:'power3.inOut'});
+      g.to(xs,{autoAlpha:1,y:0,duration:.6,stagger:{amount:.35},delay:.15,ease:'power3.out',onComplete:done});
     }else{
-      var list=$('klList');
-      function collapse(){
-        var h0=list.getBoundingClientRect().height,y0=window.scrollY;
-        root.classList.remove('open');clr();
-        var h1=list.getBoundingClientRect().height;setY(y0-(h0-h1));
-        busy=false;refresh();
-      }
-      if(reduce||!g)collapse();
-      else g.to(xs.slice().reverse(),{autoAlpha:0,duration:.14,stagger:{amount:.06},ease:'power1.in',onComplete:collapse});
+      root.classList.remove('open');h1=list.getBoundingClientRect().height;root.classList.add('open');
+      g.set(list,{height:h0,overflow:'hidden'});
+      g.to(xs,{autoAlpha:0,y:8,duration:.25,ease:'power1.in'});
+      g.to(list,{height:h1,duration:.6,ease:'power3.inOut',onComplete:done});
     }
   }
   more.addEventListener('click',function(){setOpen(!isOpen)});
