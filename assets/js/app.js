@@ -1124,7 +1124,7 @@ document.querySelectorAll('.faq-i').forEach((d) => {
 
 /* FAQ: 3 pertanyaan dulu, sisanya lewat tombol. Tanpa JS semua tetap tampil */
 (() => {
-  const list = document.querySelector('.faq'), more = document.querySelector('.faq-more'), wrap = document.querySelector('.faq-toggle');
+  const list = document.querySelector('.faq'), more = document.querySelector('.faq-more'), wrap = document.querySelector('#faq .faq-toggle'); /* di-scope ke #faq: tombol Venues juga memakai class .faq-toggle untuk style */
   if (!list || !more || !wrap) return;
   const btn = wrap.querySelector('button'), label = btn.querySelector('.bt'), rows = more.querySelectorAll('.faq-i');
   const still = !window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches;
