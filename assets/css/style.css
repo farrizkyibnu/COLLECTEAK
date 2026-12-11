@@ -1103,3 +1103,6 @@ footer .gc{--gp:var(--gp-d)}
   .ft-mail a.ft-wa:hover svg,.ft-mail a.ft-wa:focus-visible svg{transform:none}
 }
 @media(min-width:1024px) and (hover:hover){.ft-mail a.ft-wa:hover{color:#0a0a0a}}
+
+/* venues: tombol View more memakai komponen .btn yang sama dengan FAQ (font 13px/500, chevron berputar); full width di mobile seperti FAQ */
+@media(max-width:767px){.vm-v{display:flex}.vm-v .btn{width:100%;min-width:0;justify-content:center}}

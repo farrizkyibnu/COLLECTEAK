@@ -37,42 +37,45 @@ function keepToggleInView(btn,first){try{
   else window.scrollTo({top:y,behavior:rm?'auto':'smooth'});
 }catch(e){}}
 /* ===== Venues toggle ===== */
-/* venues: View more / View less. Mobile shows 6 first (.m is hidden too), the rest (.x) is hidden at every size. Animation: the wall height is animated (clip), tiles only fade (no movement, so grid lines do not shake), scroll position is held when closing. */
-(function(){var w=document.getElementById('wall'),b=document.querySelector('.vm-btn[aria-controls="wall"]');if(!w||!b)return;
-var rm=matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false,g=window.gsap;
-function state(o){b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'View fewer venues':'View more venues')}
-function lv(){try{return typeof lenis!=='undefined'&&lenis}catch(e){return false}}
-function setY(y){if(lv())lenis.scrollTo(y,{immediate:true,force:true});else window.scrollTo(0,y)}
+/* venues: View more / View less. Same button and same motion as the FAQ "More questions": the wall height eases open (0.7s power3.inOut), new tiles rise and fade in with a stagger, closing fades the tiles and eases the height back (0.6s). Mobile shows 8 first (.m is hidden too), the rest (.x) is hidden at every size. */
+(function(){var w=document.getElementById('wall'),b=document.querySelector('.btn[aria-controls="wall"]');if(!w||!b)return;
+var label=b.querySelector('.bt'),g=window.gsap,rm=matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false,isOpen=false;
+function name(t,a){ /* letters split so the hover effect matches the other buttons */
+  b.setAttribute('aria-label',a);
+  label.replaceChildren.apply(label,[].map.call(t,function(ch,i){var s=document.createElement('span');s.className='c';s.style.setProperty('--i',i);s.dataset.c=ch;s.textContent=ch;return s}));
+}
 function H(){return w.getBoundingClientRect().height}
-function autoH(){w.style.height='auto';return H()}
-function refresh(){if(window.ScrollTrigger)ScrollTrigger.refresh()}
-function clr(a){a.forEach(function(e){e.style.opacity='';e.style.visibility=''})}
+function refresh(){if(window.ScrollTrigger)ScrollTrigger.refresh(true)}
+function tiles(){return [].slice.call(w.querySelectorAll('.lg'))}
 function open(){
-  busy=true;state(true);
-  var cta=[].slice.call(w.querySelectorAll('.lg-cta'));
-  var hid=[].slice.call(w.querySelectorAll('.lg')).filter(function(e){return getComputedStyle(e).display==='none'});
+  var h0=H(),hid=tiles().filter(function(e){return getComputedStyle(e).display==='none'});
   w.classList.add('open');
-  var fresh=hid.filter(function(e){return getComputedStyle(e).display!=='none'}).concat(cta);
-  w.style.height='';keepToggleInView(b,fresh[0]);
-  /* lightweight: height is not animated (no per-frame layout), new tiles only fade and rise slightly (opacity/transform only) */
-  if(rm||!g){clr(fresh);refresh();busy=false;return}
-  g.fromTo(fresh,{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.4,stagger:{amount:.16},ease:'power2.out',clearProps:'opacity,visibility,transform',onComplete:function(){refresh();busy=false}});
+  var fresh=hid.filter(function(e){return getComputedStyle(e).display!=='none'});
+  keepToggleInView(b,fresh[0]);
+  if(rm||!g){refresh();busy=false;return}
+  w.style.height='auto';var h1=H();
+  g.killTweensOf([w].concat(tiles()));
+  g.set(fresh,{autoAlpha:0,y:18});g.set(w,{height:h0,overflow:'hidden'});
+  g.to(w,{height:h1,duration:.7,ease:'power3.inOut',onComplete:function(){g.set(w,{clearProps:'height,overflow'});refresh();busy=false}});
+  g.to(fresh,{autoAlpha:1,y:0,duration:.6,stagger:{amount:.35},delay:.15,ease:'power3.out',clearProps:'opacity,visibility,transform'});
 }
 function close(){
-  busy=true;state(false);
-  var mob=matchMedia('(max-width:767px)').matches,cta=[].slice.call(w.querySelectorAll('.lg-cta'));
-  var tiles=[].slice.call(w.querySelectorAll(mob?'.lg.x,.lg.m':'.lg.x'));
-  function collapse(){
-    /* keep the View more button at the same screen position: correct the scroll once, not every frame */
-    var h0=H(),y0=scrollY;w.classList.remove('open');clr(tiles);w.style.height='';
-    var h1=H();setY(y0-(h0-h1));
-    if(rm||!g){clr(cta);refresh();busy=false;return}
-    g.fromTo(cta,{autoAlpha:0},{autoAlpha:1,duration:.25,ease:'power1.out',clearProps:'opacity,visibility',onComplete:function(){refresh();busy=false}});
-  }
-  if(rm||!g)collapse();
-  else g.to(tiles.concat(cta).reverse(),{autoAlpha:0,duration:.14,stagger:{amount:.06},ease:'power1.in',onComplete:collapse});
+  var mob=matchMedia('(max-width:767px)').matches,out=[].slice.call(w.querySelectorAll(mob?'.lg.x,.lg.m':'.lg.x')),h0=H();
+  if(rm||!g){w.classList.remove('open');out.forEach(function(e){e.style.opacity='';e.style.visibility=''});refresh();busy=false;return}
+  w.classList.remove('open');w.style.height='auto';var h1=H();w.classList.add('open');
+  g.killTweensOf([w].concat(tiles()));
+  g.set(w,{height:h0,overflow:'hidden'});
+  g.to(out,{autoAlpha:0,y:8,duration:.25,ease:'power1.in'});
+  g.to(w,{height:h1,duration:.6,ease:'power3.inOut',onComplete:function(){w.classList.remove('open');g.set(w,{clearProps:'height,overflow'});g.set(out,{clearProps:'opacity,visibility,transform'});refresh();busy=false}});
 }
-b.addEventListener('click',function(){if(busy)return;b.getAttribute('aria-expanded')==='true'?close():open();setTimeout(function(){busy=false},1500)});
+name('View more','View more venues');
+b.addEventListener('click',function(){
+  if(busy)return;busy=true;isOpen=!isOpen;
+  b.setAttribute('aria-expanded',isOpen);
+  name(isOpen?'View less':'View more',isOpen?'View fewer venues':'View more venues');
+  isOpen?open():close();
+  setTimeout(function(){busy=false},1500);
+});
 })();
 /* failsafe: CSS hides content while html.js is set. If the main script fails (GSAP not loaded, error in an old WebView), remove the class so the page is not blank */
 setTimeout(function(){document.documentElement.classList.remove('js');document.documentElement.classList.add('intro-off')},6000);
