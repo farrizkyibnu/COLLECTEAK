@@ -509,6 +509,24 @@ function fitGiant() {
 function fitHero() { const wm = $('.wm'); if (wm) wm.style.fontSize = wm.style.bottom = wm.style.letterSpacing = wm.style.marginLeft = wm.style.alignSelf = ''; }
 document.fonts.ready.then(() => { fitGiant(); fitHero(); });
 
+/* footer desktop: baris "rights | crafted by" tetap rata kanan di dalam grid; kolom Navigate yang digeser ke kiri
+   supaya tepi kirinya lurus dengan tepi kiri teks rights (Find us tetap di tepi kanan). Lebar baris diukur lalu dipakai CSS lewat --end-w. */
+(function () {
+  const ft = document.querySelector('footer'), end = ft && ft.querySelector('.ft-end');
+  if (!end) return;
+  let t;
+  function measure() {
+    ft.style.removeProperty('--end-w');
+    if (innerWidth < 1024) return;
+    const k = end.children; if (!k.length) return;
+    const w = k[k.length - 1].getBoundingClientRect().right - k[0].getBoundingClientRect().left;
+    if (w > 0) ft.style.setProperty('--end-w', w.toFixed(1) + 'px');
+  }
+  document.fonts.ready.then(measure);
+  addEventListener('load', measure);
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(measure, 150); });
+})();
+
 /* hero WORDMARK: reveals ONCE after the intro and hero are in, then a white shine + glow sweeps across. No loop.
    Three styles (transform/opacity only, compositor path, no per-frame blur):
    rise      letters rise through a mask, tilted then upright (default)
@@ -954,7 +972,7 @@ if (matchMedia('(hover:none)').matches) {
 
   const VS = `
     attribute vec3 aT; attribute vec4 aR;
-    uniform float uT, uPR, uH, uSolid; uniform vec2 uM, uS;
+    uniform float uT, uPR, uH, uSolid, uK; uniform vec2 uM, uS;
     varying float vA;
     float eo(float x){ return x >= 1. ? 1. : 1. - pow(2., -10. * x); }
     void main(){
@@ -964,10 +982,10 @@ if (matchMedia('(hover:none)').matches) {
       float d = clamp((uT - 6.4 - (1.-aR.x)*.25) / 1.4, 0., 1.);
       float ek = eo(k), ed = eo(d);
       vec2 p = mix(mix(cloud, aT.xy, ek), cloud, ed);
-      p += (aR.zw - .5) * 2. * 160. * sin(3.14159 * d);
+      p += (aR.zw - .5) * 2. * 160. * uK * sin(3.14159 * d);
       vec2 dv = p - uM;
       p += normalize(dv + .0001) * (1. - smoothstep(0., 120., length(dv))) * 36. * ek * (1. - ed) * (1. - uSolid);
-      vA = mix(.3, 1., ek * (1. - ed)) * smoothstep(uH, uH - 160., p.y) * (1. - uSolid);
+      vA = mix(.3, 1., ek * (1. - ed)) * smoothstep(uH, uH - 160. * uK, p.y) * (1. - uSolid);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0., 1.);
       gl_PointSize = 2.4 * uPR;
     }`;
@@ -985,7 +1003,7 @@ if (matchMedia('(hover:none)').matches) {
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'low-power' }); renderer.setClearColor(0x000000, 0); } catch (e) { return; }
     const scene = new THREE.Scene(), u = {
-      uT: { value: 0 }, uSolid: { value: 0 }, uPR: { value: 1 }, uH: { value: 1 }, uM: { value: new THREE.Vector2(-9999, -9999) }, uS: { value: new THREE.Vector2(1, 1) },
+      uT: { value: 0 }, uSolid: { value: 0 }, uK: { value: 1 }, uPR: { value: 1 }, uH: { value: 1 }, uM: { value: new THREE.Vector2(-9999, -9999) }, uS: { value: new THREE.Vector2(1, 1) },
     };
     let points = null, cam = null, lost = false;
 
@@ -1011,12 +1029,12 @@ if (matchMedia('(hover:none)').matches) {
 
     function build() {
       if (window.fitGiant) fitGiant();
-      PAD = innerWidth < 768 ? 130 : 220;
+      PAD = innerWidth < 768 ? 130 : (-parseFloat(getComputedStyle(cv).top) || 220); /* desktop: ikut tinggi area partikel dari CSS (--gp-d) */
       const w = Math.round(root.clientWidth), h = Math.round(root.clientHeight);
       if (!w || !h) return;
       const pr = Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.5 : 2);
       renderer.setPixelRatio(pr); renderer.setSize(w, h + PAD, false);
-      u.uPR.value = pr; u.uH.value = h + PAD; u.uS.value.set(w, h);
+      u.uPR.value = pr; u.uK.value = innerWidth < 768 ? 1 : PAD / 220; u.uH.value = h + PAD; u.uS.value.set(w, h);
       cam = new THREE.OrthographicCamera(0, w, h + PAD, 0, -1, 1);
       const N = innerWidth < 768 ? 6000 : 14000, pts = sample(w, h, N);
       const pos = new Float32Array(N * 3), tg = new Float32Array(N * 3), rn = new Float32Array(N * 4);

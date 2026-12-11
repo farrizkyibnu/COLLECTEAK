@@ -1061,3 +1061,36 @@ html:not(.intro-off)::after{content:"";position:fixed;inset:0;z-index:9999;backg
 .faq-chev{display:flex;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 .faq-toggle .btn[aria-expanded="true"] .faq-chev{transform:rotate(180deg)}
 @media(max-width:767px){.faq:not(.more-open)>.faq-i:nth-of-type(3){border-bottom:0}}
+/* Mobile: jarak antar konten lebih lega */
+@media(max-width:767px){
+  :root{--sec:160px;--hg:60px}
+  #talent{padding-top:104px}
+  .vids{row-gap:36px}
+  .plabel+.wall{margin-top:28px}
+  #book{padding-top:216px} /* FAQ ke CTA booking paling bawah: dikasih napas lebih */
+}
+/* ===== Footer: info kecil di atas wordmark, wordmark paling bawah; partikel pecah sampai tepat di bawah link footer ===== */
+/* Atur posisi rights/crafted lewat 2 angka ini. --ft-gap = jarak dari link footer ke baris rights/crafted. --end-in = seberapa jauh baris itu masuk ke bawah ujung atas area partikel. Posisi wordmark tetap (212px = jarak total lama). Tinggi area partikel (--gp-d) dihitung otomatis dan dibaca app.js, jadi pecahan partikel ikut menyesuaikan */
+footer{display:flex;flex-direction:column;--ft-gap:48px;--end-in:20px;--gp-d:calc(212px - var(--ft-gap) + var(--end-in))}
+footer .ft-end{order:1;flex-direction:row;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:14px;margin-top:var(--ft-gap);padding:0;text-align:left;white-space:nowrap}
+/* desktop: rights | crafted by dalam satu baris di kanan (pemisah | tampil; di mobile disembunyikan oleh aturan mobile) */
+footer .giant{order:2;margin-top:calc(212px - var(--ft-gap));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+footer .gc{--gp:var(--gp-d)}
+/* desktop: lebar kolom kanan (Navigate + Find us) minimal selebar baris rights/crafted (--end-w diukur app.js), jadi Navigate bergeser ke kiri dan sejajar dengan tepi kiri rights */
+@media(min-width:1024px){.ft-r{min-width:var(--end-w,0px);justify-content:space-between}}
+/* Mobile: menu di kiri; sosmed + email di kanan atas; rights + crafted by ditumpuk di kanan, sejajar baris bawah menu */
+@media(max-width:767px){
+  .ft{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"nav book" "nav find";grid-template-rows:auto 1fr;column-gap:20px;row-gap:6px;align-items:start}
+  .ft .ft-r>div:nth-child(1){display:flex;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:0;margin:0}
+  .ft .ft-r>div:nth-child(1) a{font-size:14px;line-height:20px;padding:10px 0}
+  .ft .ft-r>div:nth-child(2){justify-self:end;align-items:flex-end;margin:0;padding:0}
+  .ft .ft-r .soc{justify-content:flex-end;gap:8px}
+  .ft .ft-mail{justify-self:end;align-items:flex-end;text-align:right;margin:2px 0 0}
+  .ft .ft-mail a{font-size:14px;line-height:20px;padding:10px 0}
+  /* naik ke ruang kosong kanan bawah .ft: 2 baris x 18px + jarak 2px + 9px sampai sejajar "Press kit" */
+  footer .ft-end{align-self:flex-end;flex-direction:column;align-items:flex-end;gap:2px;margin:-49px 0 11px;font-size:min(11.5px,3vw);line-height:18px;white-space:nowrap}
+  .ft-end>span{line-height:18px}
+  .ft-end .cr-line{display:inline-flex;flex-direction:row;white-space:pre;height:18px}
+  footer .giant{margin-top:176px;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  footer .gc{--gp:140px}
+}
