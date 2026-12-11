@@ -1077,7 +1077,7 @@ document.addEventListener('error', (e) => {
 /* FAQ: buka/tutup halus (tinggi + fade). Tanpa GSAP atau dengan reduced motion: langsung buka/tutup */
 document.querySelectorAll('.faq-i').forEach((d) => {
   const head = d.querySelector('summary'), body = d.querySelector('.faq-a'), text = body.firstElementChild;
-  const refresh = () => window.ScrollTrigger && ScrollTrigger.refresh();
+  const refresh = () => window.ScrollTrigger && ScrollTrigger.refresh(true); /* true = tunggu scroll berhenti, biar gak nyendat */
   head.addEventListener('click', (e) => {
     e.preventDefault();
     const open = !d.classList.contains('is-open');
@@ -1094,3 +1094,39 @@ document.querySelectorAll('.faq-i').forEach((d) => {
     }
   });
 });
+
+/* FAQ: 3 pertanyaan dulu, sisanya lewat tombol. Tanpa JS semua tetap tampil */
+(() => {
+  const list = document.querySelector('.faq'), more = document.querySelector('.faq-more'), wrap = document.querySelector('.faq-toggle');
+  if (!list || !more || !wrap) return;
+  const btn = wrap.querySelector('button'), label = btn.querySelector('.bt'), rows = more.querySelectorAll('.faq-i');
+  const still = !window.gsap || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const refresh = () => window.ScrollTrigger && ScrollTrigger.refresh(true);
+  const name = (text) => { /* huruf dipecah supaya efek hover sama dengan tombol lain */
+    btn.setAttribute('aria-label', text);
+    label.replaceChildren(...[...text].map((ch, i) => {
+      const s = document.createElement('span');
+      s.className = 'c'; s.style.setProperty('--i', i); s.dataset.c = ch; s.textContent = ch;
+      return s;
+    }));
+  };
+  let open = false;
+  name('More questions'); wrap.hidden = false; more.style.display = 'none';
+  btn.addEventListener('click', () => {
+    open = !open;
+    btn.setAttribute('aria-expanded', open);
+    name(open ? 'Show less' : 'More questions');
+    if (still) { list.classList.toggle('more-open', open); more.style.display = open ? '' : 'none'; refresh(); return; }
+    gsap.killTweensOf([more, ...rows]);
+    if (open) {
+      list.classList.add('more-open');
+      if (more.style.display === 'none') { more.style.display = ''; gsap.set(more, { height: 0 }); gsap.set(rows, { autoAlpha: 0, y: 18 }); }
+      gsap.to(more, { height: 'auto', duration: 0.7, ease: 'power3.inOut', onComplete: () => { gsap.set(more, { clearProps: 'height' }); refresh(); } });
+      gsap.to(rows, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.08, delay: 0.15, ease: 'power3.out' });
+    } else {
+      gsap.to(rows, { autoAlpha: 0, y: 8, duration: 0.25, ease: 'power1.in' });
+      gsap.to(more, { height: 0, duration: 0.6, ease: 'power3.inOut', onComplete: () => { more.style.display = 'none'; list.classList.remove('more-open'); gsap.set(more, { clearProps: 'height' }); refresh(); } });
+    }
+  });
+  refresh();
+})();
