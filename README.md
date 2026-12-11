@@ -3,7 +3,7 @@
 Website Collecteak, kolektif musik elektronik Jakarta (RnB, Hip Hop, UK Garage, dan lainnya).
 Site statis: HTML, CSS, dan JavaScript tanpa build step.
 
-Live: https://farrizkyibnu.github.io/collecteak/
+Live: https://collecteak-site.vercel.app/
 
 ## Struktur
 
