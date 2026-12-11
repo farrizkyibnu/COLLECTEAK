@@ -885,6 +885,9 @@ if (WA && bk) {
   bk.href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`; bk.target = '_blank'; bk.rel = 'noopener noreferrer';
   bk.setAttribute('aria-label', 'Book us on WhatsApp (opens in a new tab)');
 }
+/* footer WhatsApp button: same number, simple greeting */
+const fwa = $('#ftwa');
+if (WA && fwa) fwa.href = `https://wa.me/${WA}?text=${encodeURIComponent("Hi Collecteak!")}`;
 
 /* mobile: the navbar Contact button appears after the hero and disappears at the booking form */
 ScrollTrigger.create({ start: () => innerHeight * 0.8, endTrigger: '#book', end: 'top 85%', invalidateOnRefresh: true, toggleClass: { targets: nav, className: 'ct' } });
