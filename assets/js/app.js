@@ -517,9 +517,12 @@ document.fonts.ready.then(() => { fitGiant(); fitHero(); });
   let t;
   function measure() {
     ft.style.removeProperty('--end-w');
-    if (innerWidth < 1024) return;
+    if (innerWidth < 768) return;
     const k = end.children; if (!k.length) return;
     const w = k[k.length - 1].getBoundingClientRect().right - k[0].getBoundingClientRect().left;
+    /* tablet: hanya dipakai kalau email + kolom kanan masih muat berdampingan (sisa jarak min 24px) */
+    const row = ft.querySelector('.ft'), mail = ft.querySelector('.ft-mail');
+    if (row && mail && mail.getBoundingClientRect().width + 24 + w > row.clientWidth) return;
     if (w > 0) ft.style.setProperty('--end-w', w.toFixed(1) + 'px');
   }
   document.fonts.ready.then(measure);

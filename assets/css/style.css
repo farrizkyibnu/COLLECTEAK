@@ -1076,8 +1076,8 @@ footer .ft-end{order:1;flex-direction:row;flex-wrap:nowrap;justify-content:flex-
 /* desktop: rights | crafted by dalam satu baris di kanan (pemisah | tampil; di mobile disembunyikan oleh aturan mobile) */
 footer .giant{order:2;margin-top:calc(212px - var(--ft-gap));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 footer .gc{--gp:var(--gp-d)}
-/* desktop: lebar kolom kanan (Navigate + Find us) minimal selebar baris rights/crafted (--end-w diukur app.js), jadi Navigate bergeser ke kiri dan sejajar dengan tepi kiri rights */
-@media(min-width:1024px){.ft-r{min-width:var(--end-w,0px);justify-content:space-between}}
+/* desktop dan tablet (>=768px): lebar kolom kanan (Navigate + Find us) minimal selebar baris rights/crafted (--end-w diukur app.js), jadi Navigate bergeser ke kiri dan sejajar dengan tepi kiri rights */
+@media(min-width:768px){.ft-r{min-width:var(--end-w,0px);justify-content:space-between}}
 /* Mobile: menu di kiri; sosmed + email di kanan atas; rights + crafted by ditumpuk di kanan, sejajar baris bawah menu */
 @media(max-width:767px){
   .ft{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"nav book" "nav find";grid-template-rows:auto 1fr;column-gap:20px;row-gap:6px;align-items:start}
