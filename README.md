@@ -22,14 +22,7 @@ Website for Collecteak, a DJ collective and event/party organizer. Built with pl
 └── assets/       # images and media
 ```
 
-## Run locally
-
-Open `index.html` in a browser, or serve the folder:
-
-```bash
-npx serve .
-```
 
 ## Credits
 
-Designed and built by [Tards](https://instagram.com/tardsworks).
+Designed and built by [tardsworks](https://instagram.com/tardsworks).
