@@ -12,6 +12,14 @@ window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger
 (function(){var a=document.querySelector('.lu-cta a');if(!a)return;a.addEventListener('click',function(){var s=document.querySelector('#bform select[name="type"]');if(s)s.value=a.getAttribute('data-prefill')})})();
 /* ===== Visibility observer ===== */
 (function(){if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('off',!e.isIntersecting)})},{rootMargin:'80px'});['top'].forEach(function(i){var h=document.getElementById(i);h&&io.observe(h)});var r=document.querySelector('.run-band');r&&io.observe(r)})();
+/* hero video loop: starts after window load (never competes with the hero photo), pauses when the hero is off-screen or the tab is hidden, skipped for reduced motion / data saver / 2g */
+(function(){var v=document.querySelector('.hero-vid'),h=document.getElementById('top');if(!v||!h)return;var c=navigator.connection||{};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||'')){v.remove();return}
+var seen=true,ready=false;function sync(){if(!ready)return;if(seen&&!document.hidden){var p=v.play();p&&p.catch(function(){})}else v.pause()}
+v.addEventListener('playing',function(){v.classList.add('on')},{once:true});
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync()}).observe(h);
+document.addEventListener('visibilitychange',sync);
+function go(){ready=true;sync()}document.readyState==='complete'?go():window.addEventListener('load',go,{once:true})})();
 /* ===== FAB ===== */
 /* FAB: appears after scrolling about 50% of the screen, hides while the booking form / footer is visible */
 (function(){var f=document.querySelector('.fab');if(!f)return;var t=[].slice.call(document.querySelectorAll('#book,footer')),hid=false;
