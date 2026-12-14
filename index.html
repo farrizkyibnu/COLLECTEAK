@@ -5,7 +5,7 @@ Collecteak, single page site
 - CSS:    assets/css/style.css (colors and sizes are variables on :root)
 - JS:     assets/js/app.js (animation and interaction), vendor/ = GSAP, ScrollTrigger, Lenis
 - Images: assets/img/{ui,talent,gallery,venues,brands}/ (all .webp)
-- Video:  assets/video/collecteak_loop.mp4
+- Video:  assets/video/collecteak_loop.mp4 (talent card), assets/video/hero_loop.{webm,mp4} (hero background)
 - Google Fonts and Three.js (CDN) load from the network.
 -->
 
@@ -364,7 +364,7 @@ Collecteak, single page site
 
 <main>
 <section id="top" class="hero">
-  <div class="ph hero-bg"><img src="assets/img/ui/hero-crowd.webp" alt="Club crowd under red laser light at a Collecteak night in Jakarta" fetchpriority="high" decoding="async"><i class="hero-veil" aria-hidden="true"></i></div>
+  <div class="ph hero-bg has-vid"><img src="assets/img/ui/hero-crowd.webp" alt="Club crowd under red laser light at a Collecteak night in Jakarta" fetchpriority="high" decoding="async"><video class="hero-vid" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true" width="1280" height="720"><source src="assets/video/hero_loop.webm" type="video/webm"><source src="assets/video/hero_loop.mp4" type="video/mp4"></video><i class="hero-veil" aria-hidden="true"></i></div>
   <div class="hero-copy">
     <h1 class="wm" aria-label="COLLECTEAK, DJ collective in Jakarta"><span aria-hidden="true"><span class="wl" style="--i:0">C</span><span class="wl" style="--i:1">O</span><span class="wl" style="--i:2">L</span><span class="wl" style="--i:3">L</span><span class="wl" style="--i:4">E</span><span class="wl" style="--i:5">C</span><span class="wl" style="--i:6">T</span><span class="wl" style="--i:7">E</span><span class="wl" style="--i:8">A</span><span class="wl" style="--i:9">K</span></span></h1>
     <div class="hero-cta"><p><span class="nw">Electronic music collective based in Jakarta.</span><br class="hbr"> <span class="ln">Built as a creative space</span> <span class="ln">for us and our collaborators.</span></p></div>
