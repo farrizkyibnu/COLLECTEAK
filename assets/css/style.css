@@ -1154,13 +1154,15 @@ footer .gc{--gp:var(--gp-d)}
 }
 
 /* =====================================================================
-   HERO VIDEO LOOP  (assets/video/hero_loop.webm + .mp4, 12.4 s, no audio)
-   The video sits under the existing hero layers, so your darkness layer
+   HERO SLIDESHOW  (assets/img/hero/)
+   The photos sit under the existing hero layers, so your darkness layer
    (.hero-bg::before, --hd) and noise layer (.hero-bg::after) apply on top of it.
    A light vignette is baked into the file; most of the darkness comes from --hd below.
    ===================================================================== */
-.hero-vid{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
-.hero-vid.on{opacity:1}
+.hero-slides{position:absolute;inset:0;z-index:0}
+.hero-slides .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.hero-slides .slide.on{opacity:1}
+.hero-slides img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 .hero-bg.has-vid{--hd:.30}                         /* extra darkness on top of the baked grade */
 @media(max-width:767px){.hero-bg.has-vid{--hd:.38}} /* phones: keep the wordmark and copy readable */
 

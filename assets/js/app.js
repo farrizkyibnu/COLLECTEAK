@@ -12,14 +12,17 @@ window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger
 (function(){var a=document.querySelector('.lu-cta a');if(!a)return;a.addEventListener('click',function(){var s=document.querySelector('#bform select[name="type"]');if(s)s.value=a.getAttribute('data-prefill')})})();
 /* ===== Visibility observer ===== */
 (function(){if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('off',!e.isIntersecting)})},{rootMargin:'80px'});['top'].forEach(function(i){var h=document.getElementById(i);h&&io.observe(h)});var r=document.querySelector('.run-band');r&&io.observe(r)})();
-/* hero video loop: starts after window load (never competes with the hero photo), pauses when the hero is off-screen or the tab is hidden, skipped for reduced motion / data saver / 2g */
-(function(){var v=document.querySelector('.hero-vid'),h=document.getElementById('top');if(!v||!h)return;var c=navigator.connection||{};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||'')){v.remove();return}
-var seen=true,ready=false;function sync(){if(!ready)return;if(seen&&!document.hidden){var p=v.play();p&&p.catch(function(){})}else v.pause()}
-v.addEventListener('playing',function(){v.classList.add('on')},{once:true});
+/* hero slideshow: crossfade, next photo is loaded just before it is shown, pauses when off-screen or tab hidden, static for reduced motion */
+(function(){var s=document.querySelectorAll('.hero-slides .slide'),h=document.getElementById('top');if(s.length<2||!h)return;
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var DELAY=4500,i=0,t=0,seen=true;
+function load(p){[].forEach.call(p.querySelectorAll('[data-srcset],[data-src]'),function(e){if(e.dataset.srcset){e.srcset=e.dataset.srcset;e.removeAttribute('data-srcset')}if(e.dataset.src){e.src=e.dataset.src;e.removeAttribute('data-src')}})}
+function next(){var n=(i+1)%s.length,p=s[n];load(p);var img=p.querySelector('img');
+(img.decode?img.decode():Promise.resolve()).then(function(){s[i].classList.remove('on');p.classList.add('on');i=n},function(){i=n}).then(sync)}
+function sync(){clearTimeout(t);if(seen&&!document.hidden)t=setTimeout(next,DELAY)}
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync()}).observe(h);
 document.addEventListener('visibilitychange',sync);
-function go(){ready=true;sync()}document.readyState==='complete'?go():window.addEventListener('load',go,{once:true})})();
+document.readyState==='complete'?sync():window.addEventListener('load',sync,{once:true})})();
 /* ===== FAB ===== */
 /* FAB: appears after scrolling about 50% of the screen, hides while the booking form / footer is visible */
 (function(){var f=document.querySelector('.fab');if(!f)return;var t=[].slice.call(document.querySelectorAll('#book,footer')),hid=false;
