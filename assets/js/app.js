@@ -19,7 +19,7 @@ var seen=true,ready=false;function sync(){if(!ready)return;if(seen&&!document.hi
 v.addEventListener('playing',function(){v.classList.add('on')},{once:true});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync()}).observe(h);
 document.addEventListener('visibilitychange',sync);
-function go(){ready=true;sync()}document.readyState==='complete'?go():window.addEventListener('load',go,{once:true})})();
+function go(){if(!v.canPlayType||!v.canPlayType('video/webm; codecs="vp9"')){v.remove();return}v.src=matchMedia('(max-aspect-ratio:1/1)').matches?v.dataset.srcM:v.dataset.src;ready=true;sync()}document.readyState==='complete'?go():window.addEventListener('load',go,{once:true})})();
 /* ===== FAB ===== */
 /* FAB: appears after scrolling about 50% of the screen, hides while the booking form / footer is visible */
 (function(){var f=document.querySelector('.fab');if(!f)return;var t=[].slice.call(document.querySelectorAll('#book,footer')),hid=false;
