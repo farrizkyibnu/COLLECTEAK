@@ -12,14 +12,27 @@ window.addEventListener('load',function(){if(!(window.gsap&&window.ScrollTrigger
 (function(){var a=document.querySelector('.lu-cta a');if(!a)return;a.addEventListener('click',function(){var s=document.querySelector('#bform select[name="type"]');if(s)s.value=a.getAttribute('data-prefill')})})();
 /* ===== Visibility observer ===== */
 (function(){if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('off',!e.isIntersecting)})},{rootMargin:'80px'});['top'].forEach(function(i){var h=document.getElementById(i);h&&io.observe(h)});var r=document.querySelector('.run-band');r&&io.observe(r)})();
-/* hero video loop: starts after window load (never competes with the hero photo), pauses when the hero is off-screen or the tab is hidden, skipped for reduced motion / data saver / 2g */
-(function(){var v=document.querySelector('.hero-vid'),h=document.getElementById('top');if(!v||!h)return;var c=navigator.connection||{};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||'')){v.remove();return}
-var seen=true,ready=false;function sync(){if(!ready)return;if(seen&&!document.hidden){var p=v.play();p&&p.catch(function(){})}else v.pause()}
-v.addEventListener('playing',function(){v.classList.add('on')},{once:true});
+/* hero video loop: starts on window load (or after 2.5 s, whichever comes first), pauses off-screen / tab hidden,
+   skipped for data saver / 2g / reduced motion. Open the site with ?vdebug to see on-screen why it is (not) playing. */
+(function(){var RESPECT_REDUCED_MOTION=true;
+var v=document.querySelector('.hero-vid'),h=document.getElementById('top');if(!v||!h)return;
+var dbg=/[?&]vdebug/.test(location.search),box;
+function say(m){if(!dbg)return;if(!box){box=document.createElement('pre');box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;margin:0;padding:8px 10px;background:rgba(0,0,0,.85);color:#7CFC00;font:11px/1.45 monospace;white-space:pre-wrap;border-radius:8px;pointer-events:none';document.body.appendChild(box)}box.textContent+=m+'\n'}
+var c=navigator.connection||{},rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+say('reduced-motion: '+rm+'\nsaveData: '+!!c.saveData+'\nnetwork: '+(c.effectiveType||'n/a'));
+if(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')){say('-> OFF (data saver / 2g)');v.remove();return}
+if(rm&&RESPECT_REDUCED_MOTION){say('-> OFF (reduced motion is on in the phone settings)');v.remove();return}
+var seen=true,ready=false,started=false,tried=0;
+function sync(){if(!ready)return;if(seen&&!document.hidden){var p=v.play();p&&p.catch(function(e){say('play() blocked: '+e.name)})}else v.pause()}
+v.addEventListener('playing',function(){v.classList.add('on');say('-> PLAYING')},{once:true});
+v.addEventListener('error',function(){say('video error '+(v.error&&v.error.code)+' on '+v.currentSrc);if(/_m\.webm/.test(v.currentSrc)&&!tried++){v.src=v.dataset.src;say('retry with '+v.dataset.src);sync()}});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync()}).observe(h);
 document.addEventListener('visibilitychange',sync);
-function go(){if(!v.canPlayType||!v.canPlayType('video/webm; codecs="vp9"')){v.remove();return}v.src=matchMedia('(max-aspect-ratio:1/1)').matches?v.dataset.srcM:v.dataset.src;ready=true;sync()}document.readyState==='complete'?go():window.addEventListener('load',go,{once:true})})();
+addEventListener('touchstart',sync,{once:true,passive:true});
+function go(){if(started)return;started=true;var ok=v.canPlayType&&v.canPlayType('video/webm; codecs="vp9"');say('webm/vp9 support: '+(ok||'NO'));
+if(!ok){v.remove();return}
+v.src=matchMedia('(max-aspect-ratio:1/1)').matches?v.dataset.srcM:v.dataset.src;say('src: '+v.src);ready=true;sync()}
+document.readyState==='complete'?go():(addEventListener('load',go,{once:true}),setTimeout(go,2500))})();
 /* ===== FAB ===== */
 /* FAB: appears after scrolling about 50% of the screen, hides while the booking form / footer is visible */
 (function(){var f=document.querySelector('.fab');if(!f)return;var t=[].slice.call(document.querySelectorAll('#book,footer')),hid=false;
