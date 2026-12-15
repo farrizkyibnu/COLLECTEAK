@@ -1176,3 +1176,9 @@ footer .gc{--gp:var(--gp-d)}
 }
 .hero.off .hero-bg.has-vid::after{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.hero-bg.has-vid::after{animation:none}}
+
+/* phones (portrait file): show the video at its native 9:16 frame, no zoom / crop.
+   The class .m is set by app.js only when hero_loop_m.webm is the file in use.
+   While it plays the still photo is hidden, so any letterbox strip shows the hero gradient + grain. */
+.hero-vid.m{object-fit:contain;object-position:50% 50%}
+.hero-bg:has(.hero-vid.m.on)>img{visibility:hidden}

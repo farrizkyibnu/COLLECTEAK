@@ -25,13 +25,13 @@ if(rm&&RESPECT_REDUCED_MOTION){say('-> OFF (reduced motion is on in the phone se
 var seen=true,ready=false,started=false,tried=0;
 function sync(){if(!ready)return;if(seen&&!document.hidden){var p=v.play();p&&p.catch(function(e){say('play() blocked: '+e.name)})}else v.pause()}
 v.addEventListener('playing',function(){v.classList.add('on');say('-> PLAYING')},{once:true});
-v.addEventListener('error',function(){say('video error '+(v.error&&v.error.code)+' on '+v.currentSrc);if(/_m\.webm/.test(v.currentSrc)&&!tried++){v.src=v.dataset.src;say('retry with '+v.dataset.src);sync()}});
+v.addEventListener('error',function(){say('video error '+(v.error&&v.error.code)+' on '+v.currentSrc);if(/_m\.webm/.test(v.currentSrc)&&!tried++){v.src=v.dataset.src;v.classList.remove('m');say('mobile file missing -> retry with '+v.dataset.src+' (will look zoomed)');sync()}});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;sync()}).observe(h);
 document.addEventListener('visibilitychange',sync);
 addEventListener('touchstart',sync,{once:true,passive:true});
 function go(){if(started)return;started=true;var ok=v.canPlayType&&v.canPlayType('video/webm; codecs="vp9"');say('webm/vp9 support: '+(ok||'NO'));
 if(!ok){v.remove();return}
-v.src=matchMedia('(max-aspect-ratio:1/1)').matches?v.dataset.srcM:v.dataset.src;say('src: '+v.src);ready=true;sync()}
+var port=matchMedia('(max-aspect-ratio:1/1)').matches;v.src=port?v.dataset.srcM:v.dataset.src;v.classList.toggle('m',port);say('src: '+v.src+(port?'  (portrait, native size)':'  (landscape, cover)'));ready=true;sync()}
 document.readyState==='complete'?go():(addEventListener('load',go,{once:true}),setTimeout(go,2500))})();
 /* ===== FAB ===== */
 /* FAB: appears after scrolling about 50% of the screen, hides while the booking form / footer is visible */
