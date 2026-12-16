@@ -153,8 +153,9 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
     elSt.textContent='Audio didn\u2019t start. Tap play again or ';
     elSt.appendChild(a);elSt.appendChild(document.createTextNode('.'));
   }
+  var NF=null; /* one shared formatter: toLocaleString() builds a new Intl formatter on every call, which is slow on phones at startup */
   function fmtCount(v){
-    if(v<10000)return v.toLocaleString('en-US');
+    if(v<10000)return (NF||(NF=new Intl.NumberFormat('en-US'))).format(v);
     if(v<1e6)return (v/1000).toFixed(1).replace(/\.0$/,'')+'K';
     return (v/1e6).toFixed(1).replace(/\.0$/,'')+'M';
   }
@@ -1189,4 +1190,33 @@ document.querySelectorAll('.faq-i').forEach((d) => {
     }
   });
   refresh();
+})();
+
+/* ?perf: on-screen log of slow frames and layout shifts, for finding scroll stutter on a real phone.
+   Open the site with ?perf (e.g. https://your-site/?perf), scroll, then screenshot the green box.
+   Chrome Android shows the script that blocked the frame; Safari only shows frame gaps. Does nothing without ?perf. */
+(function () {
+  if (!/[?&]perf/.test(location.search)) return;
+  var box = document.createElement('pre'), lines = [], last = performance.now();
+  box.style.cssText = 'position:fixed;left:6px;right:6px;top:6px;z-index:99999;margin:0;padding:6px 8px;max-height:40vh;overflow:hidden;background:rgba(0,0,0,.85);color:#7CFC00;font:10px/1.4 monospace;white-space:pre-wrap;border-radius:8px;pointer-events:none';
+  document.body.appendChild(box);
+  function add(t) { lines.push(t); if (lines.length > 16) lines.shift(); box.textContent = lines.join('\n'); }
+  function nm(n) { return n ? ' ' + n.nodeName + '.' + String(n.className && n.className.baseVal !== undefined ? '' : n.className).slice(0, 24) : ''; }
+  add('perf log on. scroll now. y = scroll position');
+  try {
+    new PerformanceObserver(function (l) {
+      l.getEntries().forEach(function (e) {
+        if (e.duration < 60) return;
+        var s = e.scripts && e.scripts[0];
+        add(Math.round(e.startTime) + 'ms frame +' + Math.round(e.duration) + 'ms y=' + Math.round(scrollY) + (s ? ' ' + (s.sourceFunctionName || s.invoker || '') + ' ' + (s.sourceURL || '').split('/').pop() + ':' + s.sourceCharPosition : ''));
+      });
+    }).observe({ type: 'long-animation-frame', buffered: true });
+  } catch (e) {
+    (function f(t) { if (t - last > 50) add(Math.round(t) + 'ms gap ' + Math.round(t - last) + 'ms y=' + Math.round(scrollY)); last = t; requestAnimationFrame(f); })(last);
+  }
+  try {
+    new PerformanceObserver(function (l) {
+      l.getEntries().forEach(function (e) { if (e.value >= 0.002) add('shift ' + e.value.toFixed(3) + ' y=' + Math.round(scrollY) + nm(e.sources && e.sources[0] && e.sources[0].node)); });
+    }).observe({ type: 'layout-shift', buffered: true });
+  } catch (e) {}
 })();
