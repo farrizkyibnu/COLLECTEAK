@@ -1,3 +1,10 @@
+/* whenCalm(fn): runs fn once the page has been still for ~200 ms and the browser is idle. Heavy one-off work (loading Three.js, creating the WebGL context, compiling shaders, sampling particles, the SoundCloud widget) goes through it so it never lands inside a scroll frame on phones. */
+window.whenCalm = function (fn) {
+  var tm = 0, ric = window.requestIdleCallback;
+  function run() { removeEventListener('scroll', arm); removeEventListener('touchmove', arm); ric ? ric(fn, { timeout: 1500 }) : setTimeout(fn, 0); }
+  function arm() { clearTimeout(tm); tm = setTimeout(run, 200); }
+  addEventListener('scroll', arm, { passive: true }); addEventListener('touchmove', arm, { passive: true }); arm();
+};
 /* ===== Grain + fallback when a library fails to load ===== */
 (function(){
 /* small grain tile generated once on a canvas (lighter than a full-screen SVG filter on iOS) */
@@ -480,9 +487,9 @@ window.addEventListener('error',function(){if(!window.gsap||!window.ScrollTrigge
   var started=false;
   function boot(){
     if(!au.getAttribute('src'))load(idx);
-    setTimeout(refreshPlays,800);
+    whenCalm(refreshPlays);
     /* refreshed every 3 minutes while the section is visible */
-    setInterval(function(){if(vis&&!document.hidden)refreshPlays()},180000);
+    setInterval(function(){if(vis&&!document.hidden)whenCalm(refreshPlays)},180000);
   }
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(en){
@@ -985,18 +992,20 @@ if (matchMedia('(hover:none)').matches) {
   let PAD = 220; const CYCLE = 8, ss = (a, b, x) => { x = Math.min(Math.max((x - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); };
   let visible = false, started = false, onVis = null;
 
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting; onVis && onVis();
-    if (visible && !started) {
-      started = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; onVis && onVis(); }, { rootMargin: '400px' }).observe(root);
+  /* load + init start early (2400px away) and only while the page is calm: the script parse, WebGL context, shader compile and particle sampling used to run in one scroll frame when the footer got within 400px, which on phones is right when the FAQ comes into view. Until then the plain text wordmark is shown. */
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting || started) return;
+    started = true; io.disconnect();
+    whenCalm(() => {
       const s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
       s.integrity = 'sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R';
       s.crossOrigin = 'anonymous';
-      s.onload = init;
+      s.onload = () => whenCalm(init);
       document.head.appendChild(s);
-    }
-  }, { rootMargin: '400px' }).observe(root);
+    });
+  }, { rootMargin: '2400px' }).observe(root);
 
   const VS = `
     attribute vec3 aT; attribute vec4 aR;
@@ -1023,6 +1032,8 @@ if (matchMedia('(hover:none)').matches) {
       float d = length(gl_PointCoord - .5); if (d > .5) discard;
       gl_FragColor = vec4(1., 1., 1., vA * smoothstep(.5, .25, d));
     }`;
+
+  const tick = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 300 }) : setTimeout(r, 16)));
 
   async function init() {
     try {
@@ -1079,7 +1090,10 @@ if (matchMedia('(hover:none)').matches) {
       points = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false }));
       points.frustumCulled = false; scene.add(points);
     }
+    await tick(); /* context created: let the browser paint a frame before the heavy part */
     build();
+    await tick();
+    try { renderer.compile(scene, cam); } catch (e) {} /* compile the shader now (while calm), not on the first visible frame */
 
     /* the GPU/OS can drop the WebGL context (low memory, old background tab): without a handler the canvas turns into a dark box */
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; cv.style.visibility = 'hidden'; gt.style.opacity = 1; }, false);
