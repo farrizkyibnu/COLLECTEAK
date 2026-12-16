@@ -798,15 +798,9 @@ function drag(el, onEnd) {
     });
   };
   root.querySelectorAll('.abt-h, .abt-p').forEach(split);
-  /* desktop/tablet: push the text block to the right, width = longest line, so its right edge lines up with the navbar Contact button (and the right edge of the performer cards) */
-  const body = root.querySelector('.abt-body'), words = [...root.querySelectorAll('.abt-p .cw')];
-  const fit = () => {
-    body.style.width = ''; body.style.justifySelf = '';
-    return; /* about is centered: no right alignment */
-    const l = body.getBoundingClientRect().left;
-    const r = Math.max(...words.map((w) => w.getBoundingClientRect().right));
-    body.style.width = Math.ceil(r - l) + 'px'; body.style.justifySelf = 'end';
-  };
+  /* about is centered, no right alignment: keep the inline width / justify-self cleared */
+  const body = root.querySelector('.abt-body');
+  const fit = () => { body.style.width = ''; body.style.justifySelf = ''; };
   fit(); document.fonts.ready.then(fit);
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(fit, 80); }).observe(root.querySelector('.abt-in'));
   if (reduce) return;

@@ -637,7 +637,7 @@ a,button,[role=button],label,select,summary{touch-action:manipulation;-webkit-ta
 @media(max-width:767px){
   .hero{--hb:56px;height:100vh;height:100svh;min-height:540px;max-height:900px}
   .hero-bg{--hd:.28}
-  .hero-copy{left:0;right:0;bottom:max(12%,calc(var(--hb) + 48px));width:auto;padding:0 var(--p);text-align:center} /* lower than before (was 24%); never closer than 28px to the scroll cue (cue top = --hb + 20px) */
+  .hero-copy{left:0;right:0;bottom:max(12.5%,calc(var(--hb) + 52px));width:auto;padding:0 var(--p);text-align:center} /* lower than before (was 24%); never closer than 32px to the scroll cue (cue top = --hb + 20px) */
   .hero .wm{font-size:19.5vw}
   .hero .hero-cta{padding:0}
   .hero .hero-cta p{margin:0 auto;font-size:clamp(12.5px,3.5vw,14px);line-height:1.278;line-height:round(1.278em,1px)}
@@ -1155,7 +1155,7 @@ footer .gc{--gp:var(--gp-d)}
 }
 
 /* =====================================================================
-   HERO VIDEO LOOP  (assets/video/hero_loop.webm for desktop, hero_loop_m.webm for portrait phones; 30.8 s, no audio)
+   HERO VIDEO LOOP  (assets/video/hero_loop.webm for desktop, hero_loop_m.webm for portrait phones; 8 s, no audio)
    The video sits under the existing hero layers, so your darkness layer
    (.hero-bg::before, --hd) and noise layer (.hero-bg::after) apply on top of it.
    A light vignette is baked into the file; most of the darkness comes from --hd below.
