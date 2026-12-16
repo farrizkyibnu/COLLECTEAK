@@ -814,6 +814,7 @@ footer{padding-top:calc(var(--sec)*.25)}
    (2) text-wrap:balance avoids a single orphan word on the last line,
    (3) reading width (max-width) follows the platform. */
 .ln{display:inline-block}
+.mbr{display:none} /* line break used only on phones (see the Phone block below) */
 .sub,.bk-sub,.hero-cta p,.bk-h,.plabel,.tcta p{text-wrap:balance}
 p,li{text-wrap:pretty}
 .sub{max-width:44ch}
@@ -822,7 +823,8 @@ p,li{text-wrap:pretty}
 @media(max-width:767px){
   .sub{max-width:34ch}
   .sub .ln{display:block}               /* 2 phrases = 2 clean lines */
-  .hero .hero-cta .ln{display:block}     /* hero sub: nowrap line + 2 phrases = 3 clean lines */
+  .hero .hero-cta .ln{display:inline}    /* hero sub on phones: 3 lines = "Electronic music collective based in Jakarta." / "Built as a creative space for us" / "and our collaborators." (the break comes from .mbr) */
+  .hero .hero-cta .mbr{display:inline}
 }
 /* Tablet */
 @media(min-width:768px) and (max-width:1199px){
