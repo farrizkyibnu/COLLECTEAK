@@ -637,7 +637,7 @@ a,button,[role=button],label,select,summary{touch-action:manipulation;-webkit-ta
 @media(max-width:767px){
   .hero{--hb:56px;height:100vh;height:100svh;min-height:540px;max-height:900px}
   .hero-bg{--hd:.28}
-  .hero-copy{left:0;right:0;bottom:max(16%,calc(var(--hb) + 60px));width:auto;padding:0 var(--p);text-align:center} /* lower than before (was 24%); never closer than 40px to the scroll cue (cue top = --hb + 20px) */
+  .hero-copy{left:0;right:0;bottom:max(12%,calc(var(--hb) + 48px));width:auto;padding:0 var(--p);text-align:center} /* lower than before (was 24%); never closer than 28px to the scroll cue (cue top = --hb + 20px) */
   .hero .wm{font-size:19.5vw}
   .hero .hero-cta{padding:0}
   .hero .hero-cta p{margin:0 auto;font-size:clamp(12.5px,3.5vw,14px);line-height:1.278;line-height:round(1.278em,1px)}
