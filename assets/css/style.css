@@ -819,12 +819,13 @@ footer{padding-top:calc(var(--sec)*.25)}
 p,li{text-wrap:pretty}
 .sub{max-width:44ch}
 .hero .hero-cta p{max-width:none}
+/* hero sub, every screen size: 3 lines = "Electronic music collective based in Jakarta." / "Built as a creative space for us" / "and our collaborators." (the 2nd break comes from .mbr) */
+.hero .hero-cta .ln{display:inline;white-space:nowrap}
+.hero .hero-cta .mbr{display:inline}
 /* Phone */
 @media(max-width:767px){
   .sub{max-width:34ch}
   .sub .ln{display:block}               /* 2 phrases = 2 clean lines */
-  .hero .hero-cta .ln{display:inline}    /* hero sub on phones: 3 lines = "Electronic music collective based in Jakarta." / "Built as a creative space for us" / "and our collaborators." (the break comes from .mbr) */
-  .hero .hero-cta .mbr{display:inline}
 }
 /* Tablet */
 @media(min-width:768px) and (max-width:1199px){
